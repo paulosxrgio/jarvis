@@ -212,7 +212,7 @@ final class VoiceCaptionManager {
         // Same level as the island, so the caption is never hidden behind it.
         p.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 3)
         p.ignoresMouseEvents = true
-        p.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        p.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .stationary, .ignoresCycle]) // FORK: hidden by Mission Control
         p.contentView = view
         p.alphaValue = 0
         panel = p

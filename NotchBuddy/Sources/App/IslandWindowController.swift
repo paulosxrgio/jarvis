@@ -22,6 +22,20 @@ final class IslandWindowController: NSWindowController {
     private var openOnHoverSubscription: AnyCancellable?
     /// FORK (Jarvis): hover delays and menu/popover holds.
     private var jarvisSubscriptions = Set<AnyCancellable>()
+    /// FORK (Jarvis): the system hides the island (Mission Control), from its occlusion state.
+    private var jarvisHiddenBySystem = false
+
+    #if JARVIS
+    /// FORK: the user hid the island on this screen (Ajustes → Monitores). An approval still shows.
+    /// Also fades the panel out or in when that changes (called from the pointer poll).
+    private func jarvisHiddenOnScreen() -> Bool {
+        let hidden = !jarvisScreenVisible && state.pendingApproval == nil && state.pendingQuestion == nil
+        let alpha: CGFloat = hidden ? 0 : 1
+        if islandPanel.alphaValue != alpha { islandPanel.alphaValue = alpha }
+        return hidden
+    }
+    private var jarvisScreenVisible = true
+    #endif
 
     // Confused recovery timer (set by handleDizzy)
     private var confusedRecoveryTimer: DispatchWorkItem?
@@ -83,8 +97,9 @@ final class IslandWindowController: NSWindowController {
 
         let panelW: CGFloat = 720
         let panelH: CGFloat = 560
-        let origin = AppState.shared.islandPlacement.panelOrigin(
-            screen: screen.frame, visible: screen.visibleFrame, panelSize: CGSize(width: panelW, height: panelH))
+        let origin = Self.jarvisPanelOrigin(AppState.shared.islandPlacement.panelOrigin( // FORK
+            screen: screen.frame, visible: screen.visibleFrame, panelSize: CGSize(width: panelW, height: panelH)),
+            screen: screen, panelWidth: panelW, islandWidth: nW)
         Self.panelFrame = NSRect(origin: origin, size: CGSize(width: panelW, height: panelH))
         let panel = IslandPanel(
             contentRect: NSRect(x: origin.x, y: origin.y,
@@ -109,7 +124,7 @@ final class IslandWindowController: NSWindowController {
         panel.isOpaque = false
         panel.hasShadow = false
         panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 3)
-        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        panel.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]) // FORK: hidden by Mission Control
         panel.ignoresMouseEvents = true
 
         // Propagate real notch dimensions to AppState
@@ -268,10 +283,14 @@ final class IslandWindowController: NSWindowController {
         AppState.shared.notchHeight = notchH
         AppState.shared.hasNotch = hasNotch
         Self.currentScreen = screen
+        #if JARVIS
+        jarvisScreenVisible = JarvisDisplayProfiles.profile(for: Self.displayUUID(screen)).visible // FORK
+        #endif
 
         let size = panel.frame.size
-        let origin = state.islandPlacement.panelOrigin(screen: screen.frame, visible: screen.visibleFrame,
-                                                       panelSize: size)
+        let origin = Self.jarvisPanelOrigin(state.islandPlacement.panelOrigin(screen: screen.frame, // FORK
+                                                       visible: screen.visibleFrame, panelSize: size),
+                                            screen: screen, panelWidth: size.width, islandWidth: notchW)
         Self.panelFrame = NSRect(origin: origin, size: size)
         panel.setFrame(Self.panelFrame, display: true)
         // notchWidth/hasNotch are not @Published: tell the views to resize the island.
@@ -317,6 +336,23 @@ final class IslandWindowController: NSWindowController {
             .store(in: &jarvisSubscriptions)
         NotificationCenter.default.publisher(for: .jarvisTogglePin)
             .sink { [weak self] _ in self?.togglePin() }
+            .store(in: &jarvisSubscriptions)
+        // A screen's profile changed (Ajustes → Monitores): lay the island out again.
+        NotificationCenter.default.publisher(for: JarvisDisplayProfiles.changedNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.relocate(to: Self.islandScreen()) }
+            .store(in: &jarvisSubscriptions)
+        jarvisScreenVisible = JarvisDisplayProfiles.profile(for: Self.displayUUID(Self.islandScreen())).visible
+        // Mission Control hides the panel (.transient): follow it through the occlusion state,
+        // an event, not a poll. Clicks go through and hover is ignored until it shows again.
+        NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification, object: islandPanel)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                let hidden = JarvisWindowBehavior.isHiddenBySystem(self.islandPanel)
+                guard hidden != self.jarvisHiddenBySystem else { return }
+                self.jarvisHiddenBySystem = hidden
+                if hidden { self.islandPanel.ignoresMouseEvents = true }
+            }
             .store(in: &jarvisSubscriptions)
         #endif
 
@@ -523,7 +559,12 @@ final class IslandWindowController: NSWindowController {
                                                    width: b.width, height: b.height))
             }
         }
+        #if JARVIS
+        // FORK: while Mission Control hides the island, the pointer is not "in" it.
+        let inIsland = hoverRect.contains(local) && !jarvisHiddenBySystem && !jarvisHiddenOnScreen()
+        #else
         let inIsland = hoverRect.contains(local)
+        #endif
         let peek = placement.isCorner && state.mode == .compact && inIsland
         if state.cornerPeek != peek { state.cornerPeek = peek }
 
@@ -777,9 +818,11 @@ final class IslandWindowController: NSWindowController {
                 object: state.soundEnabled ? BotEmote.happy : BotEmote.annoyed)
 
         case .desktopToggle:
+            guard MochiRenderGate.enabled else { return } // FORK: no Mochi in Jarvis
             DesktopMochiController.shared.flyOutOrHome()
 
         case .wardrobeToggle:
+            guard MochiRenderGate.enabled else { return } // FORK
             if state.mode == .expanded && state.view == .wardrobe {
                 collapse()
             } else {
@@ -1192,7 +1235,7 @@ final class IslandWindowController: NSWindowController {
         panel.isOpaque = false
         panel.hasShadow = false
         panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 4)
-        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        panel.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .stationary, .ignoresCycle]) // FORK: hidden by Mission Control
         panel.ignoresMouseEvents = true
 
         let hosting = NSHostingView(
@@ -1290,7 +1333,7 @@ final class IslandWindowController: NSWindowController {
         p.isOpaque = false
         p.hasShadow = false
         p.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 3)
-        p.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        p.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]) // FORK: hidden by Mission Control
         p.ignoresMouseEvents = true
         let host = NSHostingView(rootView: SnapTargetView(corner: target.isCorner))
         host.frame = NSRect(origin: .zero, size: rect.size)
@@ -1352,7 +1395,7 @@ final class IslandWindowController: NSWindowController {
             panel.isOpaque = false
             panel.hasShadow = false
             panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 2)
-            panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+            panel.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .stationary, .ignoresCycle]) // FORK: hidden by Mission Control
             panel.ignoresMouseEvents = true
 
             let hosting = NSHostingView(rootView:
@@ -1520,6 +1563,8 @@ final class IslandWindowController: NSWindowController {
     // MARK: - Bot hit test (for slap trigger)
 
     private func isBotHit(_ windowPoint: CGPoint) -> Bool {
+        // FORK: no character in Jarvis, so nothing to drag, slap or dress where it would be.
+        guard MochiRenderGate.enabled else { return false }
         let s = AppState.shared
         let panelH = window?.frame.height ?? 320
         let panelW = window?.frame.width  ?? 720
@@ -1631,12 +1676,33 @@ final class IslandWindowController: NSWindowController {
         // small resting bar when menus auto-hide or the app is in full screen.
         let menuBarHeight = visibleMenuBarHeight > 0
             ? visibleMenuBarHeight : NSStatusBar.system.thickness
-        return IslandScreenGeometry(
+        let geometry = IslandScreenGeometry(
             screenWidth: screen.frame.width, safeAreaTop: screen.safeAreaInsets.top,
             auxiliaryLeftWidth: screen.auxiliaryTopLeftArea?.width,
             auxiliaryRightWidth: screen.auxiliaryTopRightArea?.width,
             menuBarHeight: menuBarHeight
         )
+        #if JARVIS
+        // FORK: the screen's own width, height and scale (Ajustes → Monitores).
+        return IslandScreenGeometry(geometry, profile: JarvisDisplayProfiles.profile(for: displayUUID(screen)))
+        #else
+        return geometry
+        #endif
+    }
+
+    /// FORK (Jarvis): the panel's origin, moved by the screen's offset when the island sits
+    /// at the top centre. Corners are left to IslandPlacement.
+    static func jarvisPanelOrigin(_ origin: CGPoint, screen: NSScreen, panelWidth: CGFloat, islandWidth: CGFloat) -> CGPoint {
+        #if JARVIS
+        guard AppState.shared.islandPlacement == .notch else { return origin }
+        let profile = JarvisDisplayProfiles.profile(for: displayUUID(screen))
+        let x = JarvisDisplayProfiles.panelOriginX(screenMinX: screen.frame.minX, screenWidth: screen.frame.width,
+                                                   panelWidth: panelWidth, islandWidth: islandWidth + 160,
+                                                   offsetX: profile.offsetX)
+        return CGPoint(x: x, y: origin.y)
+        #else
+        return origin
+        #endif
     }
 
     nonisolated func cleanup() {

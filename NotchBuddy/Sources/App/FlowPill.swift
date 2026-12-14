@@ -850,7 +850,7 @@ final class FlowPillController {
         p.level = .statusBar
         p.ignoresMouseEvents = true
         p.hidesOnDeactivate = false
-        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        p.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]) // FORK: hidden by Mission Control
         p.contentView = view
         panel = p
     }

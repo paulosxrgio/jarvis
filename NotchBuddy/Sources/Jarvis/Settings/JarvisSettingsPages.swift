@@ -17,22 +17,20 @@ private struct JarvisFootnote: View {
 // MARK: - Aparência
 
 struct JarvisAppearanceSettings: View {
-    @AppStorage(JarvisFeatures.mascotKey) var mascot = false
-
     var body: some View {
         Form {
-            Section {
-                Toggle(String(localized: "jarvis.settings.mascot"), isOn: $mascot)
-                JarvisFootnote(text: String(localized: "jarvis.settings.mascot.footnote"))
-            } header: {
-                Text(String(localized: "jarvis.settings.appearance.island"))
-            }
             Section {
                 LabeledContent(String(localized: "jarvis.settings.appearance.mode")) {
                     Text(String(localized: "jarvis.settings.appearance.mode.value")).foregroundStyle(.secondary)
                 }
+                LabeledContent(String(localized: "jarvis.settings.appearance.accent")) {
+                    Text(String(localized: "jarvis.settings.appearance.accent.value")).foregroundStyle(.secondary)
+                }
                 LabeledContent(String(localized: "jarvis.settings.appearance.motion")) {
                     Text(String(localized: "jarvis.settings.appearance.motion.value")).foregroundStyle(.secondary)
+                }
+                LabeledContent(String(localized: "jarvis.settings.appearance.transparency")) {
+                    Text(String(localized: "jarvis.settings.appearance.transparency.value")).foregroundStyle(.secondary)
                 }
             } header: {
                 Text(String(localized: "jarvis.settings.appearance.system"))
@@ -96,6 +94,7 @@ struct JarvisIslandSettings: View {
 
 struct JarvisDisplaySettings: View {
     @ObservedObject var state: AppState = .shared
+    @AppStorage(JarvisWindowBehavior.hideInMissionControlKey) var hideInMissionControl = true
     @State var screens: [JarvisScreenInfo] = []
 
     var body: some View {
@@ -123,24 +122,80 @@ struct JarvisDisplaySettings: View {
                 Text(String(localized: "jarvis.settings.displays.where"))
             }
             Section {
-                ForEach(screens) { screen in
-                    LabeledContent {
-                        Text(verbatim: screen.summary).foregroundStyle(.secondary).monospacedDigit()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: screen.hasNotch ? "laptopcomputer" : "display")
-                            Text(verbatim: screen.name)
-                        }
-                    }
-                }
+                Toggle(String(localized: "jarvis.settings.displays.mission-control"), isOn: $hideInMissionControl)
+                    .onChange(of: hideInMissionControl) { _, on in JarvisWindowBehavior.hideInMissionControl = on }
+                JarvisFootnote(text: String(localized: "jarvis.settings.displays.mission-control.footnote"))
             } header: {
-                Text(String(localized: "jarvis.settings.displays.connected"))
+                Text(String(localized: "jarvis.settings.displays.spaces"))
+            }
+            ForEach(screens) { screen in
+                JarvisScreenProfileSection(screen: screen)
             }
         }
         .formStyle(.grouped)
         .onAppear { screens = JarvisScreenInfo.all() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             screens = JarvisScreenInfo.all()
+        }
+    }
+}
+
+/// One screen's island settings: visible, position, size and scale (JarvisDisplayProfiles).
+struct JarvisScreenProfileSection: View {
+    let screen: JarvisScreenInfo
+    @State var profile = JarvisDisplayProfile()
+    @State var loaded = false
+
+    var body: some View {
+        Section {
+            Toggle(String(localized: "jarvis.settings.displays.visible"), isOn: $profile.visible)
+            LabeledContent(String(localized: "jarvis.settings.displays.offset")) {
+                HStack {
+                    Slider(value: $profile.offsetX, in: -Double(screen.points.width / 2)...Double(screen.points.width / 2), step: 10)
+                        .frame(width: 200)
+                    Text(verbatim: "\(Int(profile.offsetX)) pt").monospacedDigit().frame(width: 64, alignment: .trailing)
+                    Button(String(localized: "jarvis.settings.displays.center")) { profile.offsetX = 0 }
+                        .disabled(profile.offsetX == 0)
+                }
+            }
+            if !screen.hasNotch {
+                LabeledContent(String(localized: "jarvis.settings.displays.width")) {
+                    HStack {
+                        Slider(value: $profile.width, in: JarvisDisplayProfile.widthRange, step: 4).frame(width: 200)
+                        Text(verbatim: "\(Int(profile.width)) pt").monospacedDigit().frame(width: 64, alignment: .trailing)
+                    }
+                }
+                LabeledContent(String(localized: "jarvis.settings.displays.height")) {
+                    HStack {
+                        Slider(value: $profile.height, in: JarvisDisplayProfile.heightRange, step: 1).frame(width: 200)
+                        Text(verbatim: "\(Int(profile.height)) pt").monospacedDigit().frame(width: 64, alignment: .trailing)
+                    }
+                }
+                LabeledContent(String(localized: "jarvis.settings.displays.scale")) {
+                    HStack {
+                        Slider(value: $profile.scale, in: JarvisDisplayProfile.scaleRange, step: 0.05).frame(width: 200)
+                        Text(verbatim: "\(Int((profile.scale * 100).rounded())) %").monospacedDigit().frame(width: 64, alignment: .trailing)
+                    }
+                }
+            } else {
+                JarvisFootnote(text: String(localized: "jarvis.settings.displays.notch-size"))
+            }
+            Button(String(localized: "jarvis.settings.displays.reset")) { profile = JarvisDisplayProfile() }
+        } header: {
+            HStack(spacing: 6) {
+                Image(systemName: screen.hasNotch ? "laptopcomputer" : "display")
+                Text(verbatim: screen.name)
+                Spacer()
+                Text(verbatim: screen.summary).foregroundStyle(.secondary).monospacedDigit()
+            }
+        }
+        .onAppear {
+            profile = JarvisDisplayProfiles.profile(for: screen.id)
+            loaded = true
+        }
+        .onChange(of: profile) { _, new in
+            guard loaded else { return }
+            JarvisDisplayProfiles.save(new, for: screen.id)
         }
     }
 }

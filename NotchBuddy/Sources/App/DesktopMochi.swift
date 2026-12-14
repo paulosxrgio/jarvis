@@ -426,7 +426,7 @@ final class DesktopMochiController {
     /// (which may reuse the island's ghost panel) and the fly-out on launch or after an alert.
     private func floatAboveWindows(_ p: NSPanel) {
         p.level = .floating
-        p.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        p.collectionBehavior = JarvisWindowBehavior.overlay([.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]) // FORK: hidden by Mission Control
         p.hidesOnDeactivate = false
     }
 
