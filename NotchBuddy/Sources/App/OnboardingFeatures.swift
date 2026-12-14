@@ -26,7 +26,7 @@ struct OnboardingFeature: Identifiable, Equatable {
                   detail: "onboarding.f.flow.detail %@", color: "#FB923C", symbol: "mic"),
             .init(id: "notetaker", title: "Notetaker", localizedTitle: false, card: "onboarding.f.notetaker.card",
                   detail: "onboarding.f.notetaker.detail", color: "#3B9EFF", symbol: "record.circle"),
-            .init(id: "voice", title: "OK Coucou", localizedTitle: false, card: "onboarding.f.voice.card",
+            .init(id: "voice", title: "Ei, Jarvis" /* FORK */, localizedTitle: false, card: "onboarding.f.voice.card",
                   detail: "onboarding.f.voice.detail", color: "#F97316", symbol: "waveform"),
             .init(id: "memory", title: "hub.section.memory", localizedTitle: true, card: "onboarding.f.memory.card",
                   detail: "onboarding.f.memory.detail", color: "#22D3EE", symbol: "brain"),

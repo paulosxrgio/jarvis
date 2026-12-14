@@ -197,7 +197,9 @@ private struct RecapSharePanelView: View {
 
 struct RecapShareImageView: View {
     /// Where people can find Coucou, printed under the shared image.
-    #if APPSTORE
+    #if JARVIS
+    static let footer = Brand.displayName // FORK
+    #elseif APPSTORE
     static let footer = "Coucou · louis-cfm.github.io/coucou"
     #else
     static let footer = "Coucou · github.com/Louis-CFM/coucou"

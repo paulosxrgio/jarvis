@@ -1954,8 +1954,8 @@ struct HubMemorySettingsPage: View {
         center.requestAuthorization(options: [.alert]) { _, _ in }
         center.removePendingNotificationRequests(withIdentifiers: ["brain-monthly-import"])
         let content = UNMutableNotificationContent()
-        content.title = "Mémoire Coucou"
-        content.body = "Export tes conversations Claude.ai ce mois-ci : claude.ai/settings/export"
+        content.title = String(localized: "jarvis.memory.export.title") // FORK: was French only
+        content.body = String(localized: "jarvis.memory.export.body")
         var comps = DateComponents()
         comps.day = 1; comps.hour = 10; comps.minute = 0
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)

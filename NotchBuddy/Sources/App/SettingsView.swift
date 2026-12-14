@@ -1577,7 +1577,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
                         Circle().fill(Color(hex: "#0EA5E9")).frame(width: 8, height: 8)
-                        Text(verbatim: "Coucoudoro").font(.system(size: 12, weight: .semibold))
+                        Text(verbatim: "Pomodoro") /* FORK */.font(.system(size: 12, weight: .semibold))
                     }
                     coucoudoroMinutes(String(localized: "coucoudoro.work", defaultValue: "Work"),
                                  value: $coucoudoroWork, bounds: CoucoudoroSettings.workBounds)

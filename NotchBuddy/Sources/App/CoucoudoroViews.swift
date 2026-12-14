@@ -34,7 +34,7 @@ struct CoucoudoroCardView: View {
                 Circle()
                     .fill(accent)
                     .frame(width: 7, height: 7)
-                Text(verbatim: "Coucoudoro")
+                Text(verbatim: "Pomodoro") /* FORK */
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(Color(hex: "#F5F6F8"))
                 Text(subtitle)
