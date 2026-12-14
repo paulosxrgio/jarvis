@@ -7,7 +7,7 @@ MIT, como o do Coucou ([`LICENSE`](../../LICENSE)). Copyright do código origina
 | Parte | Licença | Uso no Jarvis |
 |---|---|---|
 | Código Swift, scripts, testes | MIT | Reaproveitado e modificado (aviso MIT mantido) |
-| Nome "Coucou", "Mochi", personagem, ícone, sons, mídias, assets do "Room" | Reservados ([`LICENSE-ASSETS.md`](../../LICENSE-ASSETS.md)) | **Não usados.** O Jarvis tem nome, ícone, sons e ícone de menu próprios. `fork/check-bundle.py` impede que entrem no app. O mascote opcional ainda desenha o Mochi pelo código (MIT), está desligado por padrão e tem troca prevista no `ROADMAP.md` |
+| Nome "Coucou", "Mochi", personagem, ícone, sons, mídias, assets do "Room" | Reservados ([`LICENSE-ASSETS.md`](../../LICENSE-ASSETS.md)) | **Não usados.** O Jarvis tem nome, ícone, sons e ícone de menu próprios. `fork/check-bundle.py` impede que entrem no app. O Mochi, desenhado por código no Coucou, nunca é desenhado na build do Jarvis (`MochiRenderGate`) |
 | `coucou-brain` (npm) | MIT | Usado como está, instalado à parte |
 | Android (`android/`) | MIT © Rhytam Biswas | Não compilado no Jarvis; o link Android do Mac continua no app |
 

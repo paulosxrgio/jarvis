@@ -50,7 +50,9 @@ Nunca use `scripts/dev-install.sh` nem `scripts/release.sh` (são do Coucou e in
   - Use os tokens e componentes de `DESIGN_SYSTEM.md`: nada de cores, tamanhos ou animações soltas.
   - SF Symbols para ações (registre os novos em `scripts/test-jarvis-symbols.py`).
   - `BrandIcon` para agentes, apps e serviços.
-  - Sem emojis, sem mascote obrigatório, sem gradientes chamativos.
+  - Sem emojis, sem gradientes chamativos.
+  - **Nunca o Mochi**, nem como opção: `MochiRenderGate` (CoucouKit/BotEngine.swift) bloqueia todo desenho dele na build `JARVIS`. Desenhos próprios do personagem fora do `BotEngine` (como o `MochiCrewIcon`) também precisam desse portão.
+- **Janelas flutuantes.** Use `JarvisWindowBehavior.overlay(...)` para o `collectionBehavior`: `.transient`, para o Mission Control esconder a janela.
 - **Desempenho.** Nada de polling nem de animação contínua com a ilha oculta ou em repouso. Trabalho orientado a eventos (Combine, notificações do NSWorkspace e distribuídas).
 - **Estados reais.** Nunca invente status nem porcentagem: um app aberto sem sessão é "Aberto", não "Executando".
 - **IDs de pílula** (`integration_claude`, `agent_codex`…) são contratos (hooks, Keychain, UserDefaults): nunca renomeie. Use `JarvisBrand.forPill` para separar agente, editor e provedor.

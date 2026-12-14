@@ -115,7 +115,9 @@ Todos existem no macOS 11–13, abaixo do mínimo do projeto (macOS 15). `script
   - Cabeçalho: seções (Visão geral, Música, Agentes, Notificações) como cápsulas, com rótulo só na selecionada. Depois, chat e nova sessão. À direita: status, fixar, ajustes e fechar.
   - Conteúdo: 98 pt de altura, cartões de raio 12.
 - **Comportamento:** abre 120 ms depois que o ponteiro para sobre a ilha e fecha 400 ms depois que ele sai (os dois tempos são configuráveis). Fixar com o botão ou ⌘P; Esc fecha. Menus e popovers mantêm a ilha aberta. Ela nunca rouba o foco.
-- **Mascote:** opcional, desligado por padrão. Sem ele, o ícone do agente em foco ocupa o lugar do personagem nas telas herdadas.
+- **Sem personagem:** o Mochi não existe no Jarvis. Nas telas herdadas, o ícone do agente em foco ocupa o lugar dele. No modo canto, o quadrado mostra os agentes, a aprovação pendente e as não lidas.
+- **Mission Control:** a ilha e os painéis somem (`.transient`) e voltam ao fechar. Enquanto isso, nenhum hover é processado.
+- **Por monitor:** visível, posição horizontal, largura, altura e escala (Ajustes → Monitores).
 
 ## Ícone do app
 Squircle grafite (gradiente vertical muito leve), uma cápsula preta com contorno fino (a ilha) e um ponto verde de atividade. É gerado por `fork/branding/make-icons.py`. O ícone de menu é a mesma cápsula como imagem template.

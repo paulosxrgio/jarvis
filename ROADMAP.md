@@ -22,9 +22,9 @@ Legenda: ✅ feito e verificado no que dá para verificar em Linux · 🟡 imple
 2. **Validação funcional** pela lista de `docs/jarvis/TESTES.md`, com capturas da ilha compacta e expandida em cada seção.
 3. **Ajuste visual** a partir das capturas: espaçamentos, tamanho da barra sem notch, legibilidade no ultrawide.
 4. **Hook sem Python:** trocar o `nb-hook.py` por um binário Swift (o macOS não traz `python3` sem as Command Line Tools).
-5. **Personagem próprio** para o mascote opcional (hoje, quando ligado, ele ainda desenha o Mochi do Coucou).
-6. **Modo canto** (`IslandPlacement` nos cantos): ainda usa o Mochi e as bolhas do Coucou mesmo com o mascote desligado.
-7. **Monitores:** posição e tamanho independentes por tela (hoje a escolha vale para a tela selecionada); altura da barra configurável em telas sem notch.
+5. ✅ (código) Mochi removido da build, inclusive no modo canto. Telas que eram desenhadas em volta dele (onboarding, quarto) ficaram com espaços vazios: redesenhar.
+6. ✅ (código) Ocultar no Mission Control, com opção nos Ajustes. Validar no Mac: teclado, gesto do trackpad, troca de mesas e tela cheia.
+7. ✅ (código) Perfis por monitor: visibilidade, posição, largura, altura e escala. Validar no ultrawide.
 8. **Voz em pt-BR offline:** o analisador local de intenções (`IntentParser`, `VoiceQuery`) entende só francês e inglês. Com a chave da Anthropic, o Claude já responde em português.
 
 ## Funcionalidades adicionais (fase 8)

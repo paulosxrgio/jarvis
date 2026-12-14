@@ -4,6 +4,13 @@ As mudanças do Coucou (upstream) estão em [`docs/upstream/CHANGELOG.md`](docs/
 
 ## 0.1.0 — não lançada
 
+### Estabilização (segunda etapa, ainda sem compilar no Mac)
+- **Mission Control:** os painéis flutuantes usam `.transient` em vez de `.stationary`, então o sistema os esconde, eles não aparecem entre as miniaturas e não recebem cliques. Enquanto a ilha está oculta (estado de oclusão da janela, por evento), o hover é ignorado. Opção "Ocultar durante o Mission Control", ligada por padrão.
+- **Sem Mochi:** o personagem foi removido da build, inclusive do modo canto, do onboarding, da janela e dos atalhos (`MochiRenderGate`). A opção de mascote deixou de existir.
+- **Por monitor:** visível, posição horizontal e centralizar, largura, altura e escala nas telas sem notch. Aprovações aparecem mesmo numa tela oculta.
+- Logos oficiais dos agentes na barra lateral dos Ajustes; o Claude Code nunca usa o símbolo de terminal.
+- Verificado no código: nada usa a assinatura do Claude em segundo plano sem pedido explícito (veja `docs/jarvis/TESTES.md`).
+
 Primeira versão do Jarvis, sobre o Coucou 0.10.0 (commit `da154ac`). **Ainda não compilada num Mac** (veja `docs/jarvis/TESTES.md`).
 
 ### Identidade e independência
