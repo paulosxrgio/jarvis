@@ -306,9 +306,9 @@ final class ClaudeService {
     /// neutral otherwise — same wording as the Windows build.
     private nonisolated static func makeSystemPrompt() -> String {
         let opening = if let firstName = resolveUserFirstName() {
-            "You are Mochi, \(firstName)'s personal AI assistant embedded in the notch of their Mac."
+            "You are \(JarvisPrompts.assistantName), \(firstName)'s personal AI assistant embedded in \(JarvisPrompts.place)."
         } else {
-            "You are Mochi, a personal AI assistant embedded in the notch of the user's Mac."
+            "You are \(JarvisPrompts.assistantName), a personal AI assistant embedded in \(JarvisPrompts.place)."
         }
         return """
         \(opening) \
@@ -620,7 +620,7 @@ final class ClaudeService {
         }
 
         let system = """
-        You are an assistant built into the notch of a Mac. Reply in English, short and precise.
+        You are an assistant built into \(JarvisPrompts.place). Reply in \(JarvisPrompts.replyLanguage), short and precise.
         Reply ONLY with valid JSON in this exact format:
         {"title":"...","items":[{"label":"...","detail":"...","url":"..."}],"note":"..."}
         Maximum 3 items. "url" is optional. "note" is optional.
@@ -683,7 +683,7 @@ final class ClaudeService {
     func voiceAnswer(_ question: String, history: [VoiceWebTurn], french: Bool) async -> String? {
         guard let key = apiKey, !key.isEmpty else { return nil }
         let today = Date().formatted(.dateTime.weekday(.wide).day().month(.wide).year()
-            .locale(Locale(identifier: french ? "fr_FR" : "en_US")))
+            .locale(french ? Locale(identifier: "fr_FR") : VoiceSettings.answerLocale)) // FORK
         let system = french
             ? """
               Tu es Coucou, un assistant vocal dans le notch du Mac. Nous sommes le \(today). \
@@ -693,8 +693,8 @@ final class ClaudeService {
               S'il y a clairement plus à raconter, termine par une seule courte question pour proposer la suite.
               """
             : """
-              You are Coucou, a voice assistant in the Mac's notch. Today is \(today). \
-              Your answer is read aloud: 2 to 4 short sentences in English, no markdown, no lists, no links, \
+              You are \(JarvisPrompts.assistantName), a voice assistant in \(JarvisPrompts.place). Today is \(today). \
+              Your answer is read aloud: 2 to 4 short sentences in \(JarvisPrompts.replyLanguage), no markdown, no lists, no links, \
               never cite sources. Search the web whenever the answer may have changed (news, scores, prices, \
               opening hours, weather, people). Give the useful facts straight away. \
               When there is clearly more worth telling, end with one short question offering to go on.

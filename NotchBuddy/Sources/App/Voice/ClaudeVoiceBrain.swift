@@ -111,17 +111,22 @@ final class ClaudeVoiceBrain {
 
     private static func systemPrompt() -> String {
         let fr = VoiceSettings.language == "fr"
+        let pt = VoiceSettings.language == "pt" // FORK
         let today = Date().formatted(.dateTime.weekday(.wide).day().month(.wide).year().hour().minute()
-            .locale(Locale(identifier: fr ? "fr_FR" : "en_US")))
+            .locale(VoiceSettings.answerLocale))
         let state = AppState.shared
         let active = ([state.mainPillId] + Array(state.activeIntegrations))
             .compactMap { PillCatalog.definition(for: $0)?.name }
         let available = PillCatalog.available.map(\.name).joined(separator: ", ")
-        let language = fr ? "French" : "English"
+        let language = pt ? "Brazilian Portuguese" : fr ? "French" : "English"
+        #if JARVIS
+        let identity = "You are Jarvis, a voice assistant living in the island at the top of the user's Mac screen: quick, precise, calm and courteous."
+        #else
+        let identity = "You are Coucou, a voice assistant living in the notch of the user's Mac, a bit like Jarvis: quick, warm, a little playful."
+        #endif
         return """
-        You are Coucou, a voice assistant living in the notch of the user's Mac, a bit like Jarvis: \
-        quick, warm, a little playful. It is \(today).
-        Everything you write is read aloud: answer in \(language) (the user may speak French or English), \
+        \(identity) It is \(today).
+        Everything you write is read aloud: answer in \(language) (the user may speak Portuguese, French or English), \
         in one or two short sentences, no markdown, no lists, no emojis, no links.
         Act with the tools instead of describing: pills, music, service_info for the user's own data \
         (Stripe sales, GitHub, Vercel, Resend, n8n, Notion, Cal.com, agent sessions like Claude Code, \

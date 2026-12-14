@@ -10,7 +10,7 @@ import Foundation
 final class AndroidLinkAppChat: AndroidChatBackend, @unchecked Sendable {
     @MainActor private var history: [[String: String]] = []
     private static let maxHistory = 20
-    private static let system = "You are Coucou, a helpful assistant. The user is writing from their phone: answer briefly, in plain text."
+    private static let system = "You are \(JarvisPrompts.assistantName), a helpful assistant. The user is writing from their phone: answer briefly, in plain text, in \(JarvisPrompts.replyLanguage)."
 
     /// The model the phone is offered: none when the Mac's chat goes through a subscription.
     @MainActor

@@ -37,10 +37,20 @@ enum VoiceSettings {
 
     /// Language Coucou ANSWERS in: "en" (default) or "fr".
     static var language: String {
+        #if JARVIS
+        get { UserDefaults.standard.string(forKey: "voiceLanguage") ?? "pt" } // FORK: pt-BR by default
+        #else
         get { UserDefaults.standard.string(forKey: "voiceLanguage") ?? "en" }
+        #endif
         set { UserDefaults.standard.set(newValue, forKey: "voiceLanguage") }
     }
-    static var answerLocale: Locale { Locale(identifier: language == "fr" ? "fr-FR" : "en-US") }
+    static var answerLocale: Locale {
+        switch language {
+        case "fr": return Locale(identifier: "fr-FR")
+        case "pt": return Locale(identifier: "pt-BR") // FORK
+        default:   return Locale(identifier: "en-US")
+        }
+    }
 
     /// Language Coucou LISTENS to: "auto" (the Mac's dictation language, default), "en" or "fr".
     /// Independent from the answer language: speak French, hear English.

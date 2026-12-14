@@ -53,6 +53,12 @@ final class WakeSpotter: @unchecked Sendable {
     private var phase:        Phase = .wake
     private var partialCount  = 0
     private var maxWords      = 0       // diagnostics only — never the words themselves
+    // FORK: partial tokens that sound like "Jarvis" also count as near the wake phrase.
+    #if JARVIS
+    private static let jarvisNearTokens = ["jar", "jer", "djar"]
+    #else
+    private static let jarvisNearTokens: [String] = []
+    #endif
     private var nearWake      = false   // a partial had a "coucou"-like token
     private var gen           = SpotterGeneration()   // stale-callback filter
 
@@ -187,7 +193,7 @@ final class WakeSpotter: @unchecked Sendable {
                     let words = WakePhrase.normalise(transcript).split(separator: " ")
                     maxWords = max(maxWords, words.count)
                     if words.contains(where: { w in
-                        ["cou", "kou", "kuku", "cuck", "koukou", "coco"].contains { w.contains($0) }
+                        (["cou", "kou", "kuku", "cuck", "koukou", "coco"] + Self.jarvisNearTokens).contains { w.contains($0) }
                     }) { nearWake = true }
                     let r = WakePhrase.split(transcript)
                     if r.matched {

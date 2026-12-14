@@ -36,12 +36,22 @@ enum WakePhrase {
 
         // Wake phrase patterns (normalised).
         // "ok cou cou" handled as a 3-token pattern in case the STT splits it.
+        #if JARVIS
+        // FORK: "Ei, Jarvis" (also "Ok, Jarvis", "Oi, Jarvis", "Hey, Jarvis").
+        let patterns: [[String]] = [
+            ["ei", "jarvis"],
+            ["ok", "jarvis"],
+            ["oi", "jarvis"],
+            ["hey", "jarvis"],
+        ]
+        #else
         let patterns: [[String]] = [
             ["ok",  "coucou"],
             ["ok",  "cou", "cou"],
             ["hey", "coucou"],
             ["hey", "cou", "cou"],
         ]
+        #endif
 
         // Find LAST occurrence of any pattern
         var lastMatchEnd: Int? = nil   // word index immediately after the matched pattern
@@ -91,6 +101,14 @@ enum WakePhrase {
             .replacingOccurrences(of: "kuku",   with: "coucou")
             .replacingOccurrences(of: "kucou",  with: "coucou")
             .replacingOccurrences(of: "okay",   with: "ok")
+        #if JARVIS
+        // How dictation in pt-BR and en tends to spell it.
+        switch t {
+        case "jarvis", "jarviz", "djarvis", "jervis", "jarvs", "jarbis", "jarves": t = "jarvis"
+        case "hei", "ey", "êi", "éi": t = "ei"
+        default: break
+        }
+        #endif
         return t
     }
 }

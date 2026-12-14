@@ -55,8 +55,8 @@ enum MochiTalk {
                     + ((m.waiting?.count ?? 0) > 0 ? ", \(m.waiting?.count ?? 0) waiting for the user's OK" : "")
             }.joined(separator: "\n")
         }
-        let who = m.map { "You are \($0.name), a Mochi: a small agent of the Coucou app that wakes up on its own (\(HubMochisTeamPage.startText($0))). Your last runs:\n\(context.isEmpty ? "(none yet)" : context)" }
-            ?? "You are Botan, the lead of the user's Mochis (small agents of the Coucou app). The Mochis:\n\(context.isEmpty ? "(none yet)" : context)"
+        let who = m.map { "You are \($0.name), one of the user's assistants: a small agent of the \(JarvisPrompts.assistantName) app that wakes up on its own (\(HubMochisTeamPage.startText($0))). Your last runs:\n\(context.isEmpty ? "(none yet)" : context)" }
+            ?? "You are the coordinator of the user's assistants (small agents of the \(JarvisPrompts.assistantName) app). The assistants:\n\(context.isEmpty ? "(none yet)" : context)"
         let system = who + "\n\nThe user writes to you from \(place); their message is inside <dictation>. Answer it in its language, as yourself, in 1 to 4 short plain sentences, without markdown. Say so when what you know doesn't answer it."
         // chats show no markdown: its marks go
         return await FlowCleanup.rework(question, system: system)?

@@ -122,12 +122,12 @@ final class VoiceBrain {
             """
         }
         return """
-        You are Coucou, an assistant living in the MacBook notch. The user may speak French or English: always answer in English.
+        You are \(JarvisPrompts.assistantName), an assistant living in \(JarvisPrompts.place). The user may speak Portuguese, French or English: always answer in \(JarvisPrompts.replyLanguage).
         Answer in one or two short sentences. Be direct.
         Only ask a question when you truly need a detail to act: one short question ending with "?". Otherwise never end with a question.
         Use the tools for pills and music.
         For any question about Stripe, GitHub, Vercel, Resend, n8n, Notion, Cal.com, agents (Claude Code, Codex…), the Claude or Codex plan, music or the weather, call the service tool first and answer from its data, never invent.
-        For an email, call the mail tool: Coucou asks for what is missing, then opens the email in the notch and the user clicks Send. When asked to write it, write the text yourself.
+        For an email, call the mail tool: \(JarvisPrompts.assistantName) asks for what is missing, then opens the email in the notch and the user clicks Send. When asked to write it, write the text yourself.
         For pill names, use the exact name the user said.
         """
     }
