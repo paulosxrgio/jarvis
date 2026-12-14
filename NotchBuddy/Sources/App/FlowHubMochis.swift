@@ -398,6 +398,9 @@ struct HubHeroTheme {
                 m("#22D3EE", 58, 0.25, outfit: .roundGlasses),
                 m("#8E939C", 46, 0.8, state: .sleeping, roams: false)
             ])
+        // FORK: Jarvis's pages: a quiet band, no characters.
+        case .jarvisAppearance, .jarvisIsland, .jarvisDisplays, .jarvisMusic, .jarvisNotifications:
+            return .init(color: Color(hex: "#8E939C"), cast: [])
         }
     }
 }
@@ -411,13 +414,20 @@ struct HubHero<Trailing: View>: View {
     var compact = false
     @ViewBuilder var trailing: () -> Trailing
     @StateObject private var light = HubHeroLight()
+    #if JARVIS
+    /// FORK: the characters walk on the band only with the mascot on.
+    @AppStorage(JarvisFeatures.mascotKey) private var jarvisMascot = false
+    private var showsCast: Bool { jarvisMascot }
+    #else
+    private var showsCast: Bool { true }
+    #endif
 
     var body: some View {
         let theme = HubHeroTheme.of(page)
         ZStack(alignment: .bottomTrailing) {
             HubHeroBackdrop(color: theme.color, light: light)
                 .allowsHitTesting(false)
-            HubMochiScene(cast: theme.cast, range: 0...1)
+            HubMochiScene(cast: showsCast ? theme.cast : [], range: 0...1)
                 .id(page)
                 .frame(width: compact ? 280 : 340, height: compact ? 92 : 128)
                 .padding(.trailing, 18)

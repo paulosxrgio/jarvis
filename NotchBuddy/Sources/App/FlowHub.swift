@@ -30,6 +30,8 @@ enum HubPage: String, CaseIterable, Identifiable {
     case chat, integrations
     case mailRules, mailBanned, mailVIP
     case memorySettings
+    // FORK: Jarvis's own settings pages (Sources/Jarvis/Settings).
+    case jarvisAppearance, jarvisIsland, jarvisDisplays, jarvisMusic, jarvisNotifications
 
     var id: String { rawValue }
 
@@ -148,6 +150,11 @@ enum HubPage: String, CaseIterable, Identifiable {
         case .crew:              return String(localized: "hub.crew.title")
         case .memoryUsage:       return String(localized: "hub.page.memory-usage")
         case .memorySettings:    return String(localized: "hub.page.memory-settings")
+        case .jarvisAppearance:    return String(localized: "jarvis.settings.page.appearance")
+        case .jarvisIsland:        return String(localized: "jarvis.settings.page.island")
+        case .jarvisDisplays:      return String(localized: "jarvis.settings.page.displays")
+        case .jarvisMusic:         return String(localized: "jarvis.settings.page.music")
+        case .jarvisNotifications: return String(localized: "jarvis.settings.page.notifications")
         }
     }
 
@@ -190,6 +197,11 @@ enum HubPage: String, CaseIterable, Identifiable {
         case .crew:              return "heart"
         case .memoryUsage:       return "chart.bar.xaxis"
         case .memorySettings:    return "archivebox"
+        case .jarvisAppearance:    return "paintbrush"
+        case .jarvisIsland:        return "capsule"
+        case .jarvisDisplays:      return "display.2"
+        case .jarvisMusic:         return "music.note"
+        case .jarvisNotifications: return "bell"
         }
     }
 }
@@ -208,8 +220,14 @@ enum HubTheme {
     static let body = Color(hex: "#E1E3E6")
     static let secondary = Color(hex: "#8E939C")
     static let muted = Color(hex: "#6B7079")
+    #if JARVIS
+    // FORK: the system accent colour (Ajustes do Sistema → Aparência), not Coucou's orange.
+    static let accent = Color(nsColor: .controlAccentColor)
+    static let onAccent = Color.white
+    #else
     static let accent = Color(hex: "#FB923C")
     static let onAccent = Color(hex: "#170C04")
+    #endif
     static let green = Color(hex: "#34D399")
     static let red = Color(hex: "#FF453A")
     /// One color per person in a call: you first, then the others.
@@ -409,6 +427,23 @@ struct FlowHubView: View {
         case .memoryUsage:       HubMemoryUsagePage()
         case .memorySettings:    HubMemorySettingsPage()
         #endif
+        // FORK: Jarvis's pages, under the usual band.
+        case .jarvisAppearance, .jarvisIsland, .jarvisDisplays, .jarvisMusic, .jarvisNotifications:
+            VStack(alignment: .leading, spacing: 0) {
+                HubHero(page: router.page, title: router.page.title)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 24)
+                Group {
+                    switch router.page {
+                    case .jarvisAppearance:    JarvisAppearanceSettings()
+                    case .jarvisIsland:        JarvisIslandSettings()
+                    case .jarvisDisplays:      JarvisDisplaySettings()
+                    case .jarvisMusic:         JarvisMusicSettings()
+                    default:                   JarvisNotificationSettings()
+                    }
+                }
+                .padding(.horizontal, 12)
+            }
         default:
             if let section = router.page.settingsSection {
                 VStack(alignment: .leading, spacing: 0) {
@@ -620,6 +655,24 @@ struct HubSettingsGroup: Identifiable {
     let title: String
     let pages: [HubPage]
 
+    #if JARVIS
+    // FORK: Jarvis's twelve categories. Every page of Coucou keeps its place in one of them.
+    static let all: [HubSettingsGroup] = [
+        HubSettingsGroup(id: "general", title: String(localized: "jarvis.settings.group.general"), pages: [.app]),
+        HubSettingsGroup(id: "appearance", title: String(localized: "jarvis.settings.group.appearance"), pages: [.jarvisAppearance]),
+        HubSettingsGroup(id: "island", title: String(localized: "jarvis.settings.group.island"), pages: [.jarvisIsland, .general]),
+        HubSettingsGroup(id: "displays", title: String(localized: "jarvis.settings.group.displays"), pages: [.jarvisDisplays]),
+        HubSettingsGroup(id: "agents", title: String(localized: "jarvis.settings.group.agents"), pages: HubPage.agentPages + [.chat]),
+        HubSettingsGroup(id: "music", title: String(localized: "jarvis.settings.group.music"), pages: [.jarvisMusic]),
+        HubSettingsGroup(id: "notifications", title: String(localized: "jarvis.settings.group.notifications"), pages: [.jarvisNotifications]),
+        HubSettingsGroup(id: "voice", title: String(localized: "jarvis.settings.group.voice"), pages: [.voice, .settings, .notetakerSettings]),
+        HubSettingsGroup(id: "memory", title: String(localized: "jarvis.settings.group.memory"), pages: [.memorySettings]),
+        HubSettingsGroup(id: "integrations", title: String(localized: "jarvis.settings.group.integrations"),
+                         pages: [.integrations, .pills, .mailRules, .mailBanned, .mailVIP, .devices]),
+        HubSettingsGroup(id: "shortcuts", title: String(localized: "jarvis.settings.group.shortcuts"), pages: [.shortcuts]),
+        HubSettingsGroup(id: "privacy", title: String(localized: "jarvis.settings.group.privacy"), pages: [.privacy]),
+    ]
+    #else
     static let all: [HubSettingsGroup] = [
         HubSettingsGroup(id: "general", title: String(localized: "General"),
                          pages: [.app, .general, .pills, .shortcuts, .voice, .privacy, .devices]),
@@ -629,6 +682,7 @@ struct HubSettingsGroup: Identifiable {
         HubSettingsGroup(id: "mail", title: "Mail", pages: [.mailRules, .mailBanned, .mailVIP]),
         HubSettingsGroup(id: "memory", title: String(localized: "hub.section.memory"), pages: [.memorySettings]),
     ]
+    #endif
 }
 
 /// "Settings", at the foot of the sidebar, set apart from the sections.
