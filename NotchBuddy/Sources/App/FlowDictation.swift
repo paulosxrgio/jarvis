@@ -79,6 +79,8 @@ final class FlowDictation: ObservableObject {
 
     @Published var isEnabled: Bool = UserDefaults.standard.bool(forKey: FlowDictation.enabledKey) {
         didSet {
+            // FORK: Jarvis refuses dictation while the microphone is not allowed in Segurança.
+            if isEnabled && !JarvisMicrophoneGate.allowed { isEnabled = false; return }
             UserDefaults.standard.set(isEnabled, forKey: Self.enabledKey)
             if isEnabled && !AXIsProcessTrusted() { askForAccessibility() }
             refresh()

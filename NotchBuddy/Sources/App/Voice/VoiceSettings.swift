@@ -11,7 +11,8 @@ enum VoiceSettings {
     static let captionEnabledKey = "voiceCaptionEnabled"
 
     static var isEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: enabledKey) }
+        // FORK: in Jarvis, the microphone must also be allowed in Segurança e Privacidade.
+        get { UserDefaults.standard.bool(forKey: enabledKey) && JarvisMicrophoneGate.allowed }
         set { UserDefaults.standard.set(newValue, forKey: enabledKey) }
     }
 

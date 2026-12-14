@@ -519,6 +519,9 @@ final class HookServer: @unchecked Sendable {
         // Restrict socket to owner only
         chmod(path, 0o600)
         guard Darwin.listen(fd, 32) == 0 else { close(fd); return }
+        #if JARVIS
+        JarvisAuditLog.shared.record(.socket, "socket aberto", path) // FORK
+        #endif
 
         while true {
             let clientFD = Darwin.accept(fd, nil, nil)
@@ -1339,6 +1342,12 @@ final class HookServer: @unchecked Sendable {
     /// card moved on to another request is ignored, so it can never answer the wrong one.
     @MainActor
     func sendApprovalDecision(_ decision: String, for id: UUID? = nil) {
+        #if JARVIS
+        // FORK: every decision is a click; recorded (tool and project, never the command's secrets).
+        if let a = AppState.shared.pendingApproval, !a.isPretend {
+            JarvisAuditLog.shared.record(.approval, decision, "\(a.pillId) · \(a.projectName) · \(a.tool): \(a.command)")
+        }
+        #endif
         #if !APPSTORE
         // The onboarding's « try it » card: nothing waits behind it, the onboarding hears the click.
         if AppState.shared.pendingApproval?.sessionId == OnboardingCenter.pretendSession, approvals.isEmpty {

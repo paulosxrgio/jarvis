@@ -101,6 +101,8 @@ final class HotKeyCenter {
             if !ShortcutLogic.isEnabled(action) { continue }
             // FORK: Mochi's shortcuts (desktop, wardrobe) don't exist in Jarvis.
             if !MochiRenderGate.enabled && (action == .desktopToggle || action == .wardrobeToggle) { continue }
+            // FORK: capture shortcuts (⌘⇧S is "Save As" elsewhere) only once screen capture is allowed.
+            if !JarvisMicrophoneGate.screenCaptureAllowed && (action == .captureScreen || action == .quickScreenshot) { continue }
             registerOne(action)
         }
     }

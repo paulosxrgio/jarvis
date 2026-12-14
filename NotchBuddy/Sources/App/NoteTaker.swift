@@ -115,6 +115,11 @@ final class NoteTaker: ObservableObject {
         starting = true
         defer { starting = false }
         startError = nil
+        // FORK: meeting notes use the microphone: Jarvis asks for it in Segurança e Privacidade first.
+        guard JarvisMicrophoneGate.allowed else {
+            startError = String(localized: "jarvis.permissions.microphone.blocked")
+            return
+        }
         guard Parakeet.shared.isReady else {
             startError = String(localized: "notes.error.models")
             return

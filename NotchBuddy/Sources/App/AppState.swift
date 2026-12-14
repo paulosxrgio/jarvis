@@ -424,7 +424,13 @@ final class AppState: ObservableObject {
     }
 
     // Active integration pills (main workspace pill excluded). Max 4.
-    @Published var activeIntegrations: Set<String> = ["integration_resend", "integration_n8n", "integration_vercel", "integration_github"] {
+    // FORK: Jarvis starts with no remote integration (Segurança e Privacidade turns them on).
+    #if JARVIS
+    static let defaultIntegrations: Set<String> = []
+    #else
+    static let defaultIntegrations: Set<String> = ["integration_resend", "integration_n8n", "integration_vercel", "integration_github"]
+    #endif
+    @Published var activeIntegrations: Set<String> = AppState.defaultIntegrations {
         didSet {
             if let data = try? JSONEncoder().encode(Array(activeIntegrations)) {
                 UserDefaults.standard.set(data, forKey: "activeIntegrations")

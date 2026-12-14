@@ -74,6 +74,9 @@ enum ClaudeSettingsFile {
     /// is written. Returns the backup, or nil when there was no file to back up.
     @discardableResult
     static func write(_ data: Data, to url: URL, expecting original: Data?) throws -> URL? {
+        #if JARVIS
+        defer { JarvisAuditLog.shared.record(.settingsFile, "arquivo de agente alterado (com backup)", url.path) } // FORK
+        #endif
         let fm = FileManager.default
         let name = url.lastPathComponent
         let exists = fm.fileExists(atPath: url.path)
