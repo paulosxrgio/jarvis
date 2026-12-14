@@ -8,9 +8,16 @@ struct IslandViewContent: View {
 
     var body: some View {
         switch view {
+        #if JARVIS
+        // FORK: Jarvis's sections (Visão geral, Música, Agentes, Notificações) and approval card.
+        case .overview:  JarvisOverviewPanel(state: state)
+        case .empty:     JarvisOverviewPanel(state: state)
+        case .approval:  JarvisApprovalCard(state: state)
+        #else
         case .overview:  OverviewView(state: state)
         case .empty:     EmptyStateView(state: state)
         case .approval:  ApprovalView(state: state)
+        #endif
         case .question:  QuestionView(state: state)
         case .error:     ErrorView(state: state)
         case .finished:  FinishedView(state: state)

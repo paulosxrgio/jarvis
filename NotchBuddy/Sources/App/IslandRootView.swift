@@ -83,6 +83,10 @@ struct IslandContainer: View {
     // topRadius > 0 → convex expanded corners; < 0 → concave ear cutouts
     @State private var islandTopRadius: CGFloat = 0
     @State private var greetNotif: Bool = false
+    #if JARVIS
+    /// FORK: the optional mascot (Ajustes → Aparência), off by default.
+    @AppStorage(JarvisFeatures.mascotKey) private var jarvisMascot = false
+    #endif
 
     private let openSpring = Animation.spring(response: 0.5, dampingFraction: 0.72)
     private let closeEase  = Animation.timingCurve(0.45, 0, 0.2, 1, duration: 0.34)
@@ -140,7 +144,13 @@ struct IslandContainer: View {
                                                   cornerRadius: cornerRadius, topRadius: islandTopRadius))
                         // Header overlaid: canvas CARD_Y=42 aligns exactly with header bottom,
                         // matching normal view proportions (8pt top + 34pt header + card + 10pt bottom).
+                        Group { // FORK
+                        #if JARVIS
+                        JarvisIslandHeader(state: state)
+                        #else
                         IslandHeader(state: state)
+                        #endif
+                        }
                             .frame(width: islandWidth, height: 34)
                             .offset(y: 8)
                         #if !APPSTORE
@@ -187,7 +197,15 @@ struct IslandContainer: View {
             // fire from the current position (e.g. choose at 60,101) when canvas deactivates.
             // Hidden during upload canvas or greeting (both draw their own Mochi).
             // In a corner, Mochi is drawn by IslandRootView (CornerBot), over the island.
-            if !state.islandPlacement.isCorner {
+            #if JARVIS
+            // FORK: without the mascot, the open island shows the agent's official icon where
+            // Mochi stood, and Jarvis's own overview needs no character at all.
+            if !jarvisMascot && !state.islandPlacement.isCorner {
+                JarvisAgentStandIn(state: state, islandW: islandWidth, islandH: islandHeight)
+                    .opacity(uploadActive || greetingActive ? 0 : 1)
+            }
+            #endif
+            if !state.islandPlacement.isCorner && jarvisMascotShown {
             BotPlacement(state: state, islandW: islandWidth, islandH: islandHeight)
                 // Keep idle animations inside the resting strip. Expanded views
                 // retain the panel's full height for particles and hands.
@@ -219,12 +237,19 @@ struct IslandContainer: View {
 
             Group {
                 // In a corner the tile holds Mochi alone: no room for the mini Mochis.
-                if state.mode == .compact && !state.islandPlacement.isCorner {
+                if state.mode == .compact && !state.islandPlacement.isCorner && jarvisMascotShown {
                     CompactMiniGrid(state: state)
                         .scaleEffect(IslandRestingLayout(width: islandWidth, height: islandHeight).miniGridScale)
                         .position(x: islandWidth - 40, y: islandHeight / 2)
                         .transition(.opacity)
                 }
+                #if JARVIS
+                // FORK: the resting island without the mascot: agents, music, approvals, notifications.
+                if state.mode == .compact && !state.islandPlacement.isCorner && !jarvisMascot {
+                    JarvisCompactStrip(state: state, width: islandWidth, height: islandHeight)
+                        .transition(.opacity)
+                }
+                #endif
             }
             .animation(.easeInOut(duration: 0.25), value: state.mode == .compact)
         }
@@ -297,6 +322,15 @@ struct IslandContainer: View {
             cornerRadius = islandCorner(state.mode)
             islandTopRadius = state.islandPlacement.isCorner ? cornerRadius : 0
         }
+    }
+
+    /// FORK: Mochi is drawn unless Jarvis's mascot is off; Jarvis's own overview never shows him.
+    private var jarvisMascotShown: Bool {
+        #if JARVIS
+        return jarvisMascot && !(state.mode == .expanded && (state.view == .overview || state.view == .empty))
+        #else
+        return true
+        #endif
     }
 
     /// The island's corner radius: in a screen corner, resting or compact, a round tile.
@@ -635,7 +669,13 @@ struct IslandContentView: View {
         let cornerHome = placement.isCorner && state.view == .overview
         let headerGap: CGFloat = cornerHome ? IslandPlacement.cornerColumn : 0
         VStack(spacing: 0) {
+            Group { // FORK: one view for the modifiers below, whatever the build
+            #if JARVIS
+            JarvisIslandHeader(state: state)
+            #else
             IslandHeader(state: state)
+            #endif
+            }
                 .frame(height: 34)
                 .padding(.leading, placement.isLeft ? headerGap : 0)
                 .padding(.trailing, placement.isRight ? headerGap : 0)

@@ -114,7 +114,7 @@ struct JarvisIconButton: View {
     var tint: Color? = nil
     var size: CGFloat = 13
     let action: () -> Void
-    @State private var hovered = false
+    @State var hovered = false
 
     var body: some View {
         Button(action: action) {
@@ -152,7 +152,7 @@ struct JarvisActionButton: View {
     var role: Role = .secondary
     var shortcut: KeyEquivalent? = nil
     let action: () -> Void
-    @State private var hovered = false
+    @State var hovered = false
 
     var body: some View {
         let fill: Color = {
@@ -264,8 +264,8 @@ struct JarvisScrubber: View {
     let progress: Double
     var tint: Color = .white
     var onSeek: ((Double) -> Void)? = nil
-    @State private var hovered = false
-    @State private var dragValue: Double? = nil
+    @State var hovered = false
+    @State var dragValue: Double? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -349,6 +349,26 @@ enum JarvisFormat {
         if s < 60 { return "\(s) s" }
         if s < 3600 { return "\(s / 60) min" }
         return String(format: "%d h %02d", s / 3600, (s % 3600) / 60)
+    }
+}
+// MARK: - App mark
+
+/// Jarvis's icon and name, for the window's sidebar and the about box.
+struct JarvisAppMark: View {
+    var iconSize: CGFloat = 26
+
+    var body: some View {
+        HStack(spacing: JarvisSpacing.s) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: iconSize, height: iconSize)
+            Text(verbatim: Brand.displayName)
+                .font(.system(size: 17, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 #endif

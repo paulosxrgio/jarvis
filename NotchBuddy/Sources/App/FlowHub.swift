@@ -454,6 +454,10 @@ private struct HubSidebar: View {
             HStack(spacing: 10) {
                 // The scene draws Mochi a little below its middle (room for his
                 // hops and hats): lifted so his body lines up with the name.
+                Group { // FORK: one view for the modifiers below, whatever the build
+                #if JARVIS
+                JarvisAppMark() // FORK: Jarvis's icon and name instead of Mochi
+                #else
                 HStack(spacing: 10) {
                     HubLiveMochi(size: 28)
                         .offset(y: -4)
@@ -461,6 +465,8 @@ private struct HubSidebar: View {
                         .font(.system(size: 18, weight: .bold))
                         .lineLimit(1)
                         .fixedSize()
+                }
+                #endif
                 }
                 #if !APPSTORE
                 // seven clicks in a row on Mochi and the name: the crew's page. Counted from the

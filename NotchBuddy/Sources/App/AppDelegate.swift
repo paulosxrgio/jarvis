@@ -364,7 +364,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func setupIsland() {
         islandController = IslandWindowController()
         islandController?.showWindow(nil)
+        #if JARVIS
+        // FORK: the launch greeting is the mascot's; without it the island just shows itself.
+        if JarvisFeatures.mascotEnabled { islandController?.fsm.launch() } else { islandController?.fsm.reveal() }
+        #else
         islandController?.fsm.launch()
+        #endif
         HookServer.shared.start()
         #if !APPSTORE
         _ = VoiceEngine.shared  // registers system observers; starts mic only if the user enabled voice

@@ -43,6 +43,13 @@ for key, entry in strings.items():
                 en = next((v for _, v in units(loc.get("en", {}))), key)
                 if args(en) != args(value):
                     errors.append(f"argumentos diferentes em {key!r}: {value!r}")
+# Every key Jarvis's own code asks for exists (a missing one would show as the raw key).
+import glob
+for path in glob.glob(os.path.join(ROOT, "NotchBuddy", "Sources", "Jarvis", "**", "*.swift"), recursive=True):
+    for key in re.findall(r'String\(localized:\s*"((?:[^"\\]|\\.)*)"', open(path).read()):
+        if key not in strings:
+            errors.append(f"chave usada em {os.path.basename(path)} e ausente do catálogo: {key!r}")
+
 if errors:
     print("\n".join(errors[:40]))
     sys.exit(f"Jarvis l10n: {len(errors)} problema(s)")

@@ -29,6 +29,13 @@ struct JarvisObservedSession: Equatable, Sendable {
     let detail: String
 }
 
+/// Notifications of one project.
+struct JarvisNotificationGroup: Identifiable, Equatable, Sendable {
+    let project: String
+    let entries: [JarvisNotificationEntry]
+    var id: String { project }
+}
+
 enum JarvisNotificationRules {
     static let capacity = 200
 
@@ -58,13 +65,13 @@ enum JarvisNotificationRules {
     static func unreadCount(_ log: [JarvisNotificationEntry]) -> Int { log.lazy.filter { !$0.read }.count }
 
     /// Grouped by project (then newest first), for the Notificações section.
-    static func groupedByProject(_ log: [JarvisNotificationEntry]) -> [(project: String, entries: [JarvisNotificationEntry])] {
+    static func groupedByProject(_ log: [JarvisNotificationEntry]) -> [JarvisNotificationGroup] {
         var order: [String] = []
         var groups: [String: [JarvisNotificationEntry]] = [:]
         for e in log {
             if groups[e.project] == nil { order.append(e.project) }
             groups[e.project, default: []].append(e)
         }
-        return order.map { ($0, groups[$0] ?? []) }
+        return order.map { JarvisNotificationGroup(project: $0, entries: groups[$0] ?? []) }
     }
 }
