@@ -21,6 +21,7 @@ cd "$ROOT/NotchBuddy"
 DUMP="$(mktemp -t jarvis-spec).json"
 trap 'rm -f "$DUMP"' EXIT
 xcodegen dump --spec project.yml --type json > "$DUMP"
+python3 "$ROOT/fork/make-jarvis-catalog.py" Resources/Localizable.xcstrings JarvisResources/Localizable.xcstrings
 python3 "$ROOT/fork/make-jarvis-spec.py" "$DUMP" jarvis.json
 xcodegen generate --spec jarvis.json --quiet
 

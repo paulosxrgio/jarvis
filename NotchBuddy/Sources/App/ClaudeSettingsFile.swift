@@ -19,17 +19,17 @@ enum ClaudeSettingsFile {
         var errorDescription: String? {
             switch self {
             case .unreadable(let name):
-                return "\(name) cannot be read — Coucou has not touched it."
+                return "Não foi possível ler \(name). O Jarvis não alterou o arquivo."
             case .invalid(let name):
-                return "\(name) is not valid JSON — Coucou has not touched it."
+                return "\(name) não é um JSON válido. O Jarvis não alterou o arquivo."
             case .changed(let name):
-                return "\(name) changed since the preview. Nothing was written — review it again."
+                return "\(name) mudou desde a prévia. Nada foi gravado: revise de novo."
             case .backupFailed(let name):
-                return "Could not back up \(name). Nothing was written."
+                return "Não foi possível fazer o backup de \(name). Nada foi gravado."
             case .writeFailed(let name):
-                return "Could not write \(name). The original is untouched."
+                return "Não foi possível gravar \(name). O original continua intacto."
             case .unexpectedHooks(let name):
-                return "\(name): \"hooks\" has an unexpected type — Coucou has not touched it."
+                return "\(name): o campo \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             }
         }
     }

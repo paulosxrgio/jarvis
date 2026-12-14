@@ -1981,7 +1981,7 @@ final class HookServer: @unchecked Sendable {
             if clCheck.terminationStatus != 0 {
                 throw NSError(domain: "Coucou", code: 1,
                               userInfo: [NSLocalizedDescriptionKey:
-                                  "Command Line Tools are required but not installed. Run: xcode-select --install"])
+                                  "As Command Line Tools da Apple são necessárias e não estão instaladas. Execute no Terminal: xcode-select --install"])
             }
 
             if let existing = oldSL,
@@ -2242,7 +2242,7 @@ final class HookServer: @unchecked Sendable {
         let exists = FileManager.default.fileExists(atPath: url.path)
         if !install && !exists {
             throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "No Gemini CLI hooks to remove."
+                NSLocalizedDescriptionKey: "Não há hooks do Gemini CLI para remover."
             ])
         }
         let current = exists ? try Data(contentsOf: url) : Data()
@@ -2258,7 +2258,7 @@ final class HookServer: @unchecked Sendable {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.gemini/settings.json changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.gemini/settings.json mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         try writeJSONFile(data, to: url, suffix: "settings.json")
@@ -2271,7 +2271,7 @@ final class HookServer: @unchecked Sendable {
                                                      label: "~/.gemini/settings.json")
         if let raw = settings["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.gemini/settings.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.gemini/settings.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         let base = hookBase()
@@ -2288,7 +2288,7 @@ final class HookServer: @unchecked Sendable {
         for (geminiEvent, normalizedEvent, timeout) in events {
             if let raw = hooks[geminiEvent], !(raw is [[String: Any]]) {
                 throw NSError(domain: "Coucou", code: 2, userInfo: [
-                    NSLocalizedDescriptionKey: "~/.gemini/settings.json: \"hooks\"[\"\(geminiEvent)\"] has an unexpected type — Coucou has not touched it."
+                    NSLocalizedDescriptionKey: "~/.gemini/settings.json: \"hooks\"[\"\(geminiEvent)\"] tem um formato inesperado. O Jarvis não alterou o arquivo."
                 ])
             }
             var groups = hooks[geminiEvent] as? [[String: Any]] ?? []
@@ -2312,7 +2312,7 @@ final class HookServer: @unchecked Sendable {
                                                      label: "~/.gemini/settings.json")
         if let raw = settings["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.gemini/settings.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.gemini/settings.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         if var hooks = settings["hooks"] as? [String: Any] {
@@ -2338,7 +2338,7 @@ final class HookServer: @unchecked Sendable {
         let exists = FileManager.default.fileExists(atPath: url.path)
         if !install && !exists {
             throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "No Antigravity hooks to remove."
+                NSLocalizedDescriptionKey: "Não há hooks do Antigravity para remover."
             ])
         }
         let current = exists ? try Data(contentsOf: url) : Data()
@@ -2354,7 +2354,7 @@ final class HookServer: @unchecked Sendable {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.gemini/config/hooks.json changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.gemini/config/hooks.json mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         try writeJSONFile(data, to: url, suffix: "hooks.json")
@@ -2412,12 +2412,12 @@ final class HookServer: @unchecked Sendable {
         do { data = try Data(contentsOf: url) }
         catch {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "\(label) cannot be read — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "Não foi possível ler \(label). O Jarvis não alterou o arquivo."
             ])
         }
         guard let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "\(label) is not valid JSON — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "\(label) não é um JSON válido. O Jarvis não alterou o arquivo."
             ])
         }
         return obj
@@ -2435,7 +2435,7 @@ final class HookServer: @unchecked Sendable {
             do { try fm.copyItem(at: url, to: backupURL) }
             catch {
                 throw NSError(domain: "Coucou", code: 3, userInfo: [
-                    NSLocalizedDescriptionKey: "Could not back up \(url.lastPathComponent): \(error.localizedDescription)"
+                    NSLocalizedDescriptionKey: "Não foi possível fazer o backup de \(url.lastPathComponent): \(error.localizedDescription)"
                 ])
             }
         }
@@ -2476,7 +2476,7 @@ final class HookServer: @unchecked Sendable {
         let exists = FileManager.default.fileExists(atPath: url.path)
         if !install && !exists {
             throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "No Codex hooks to remove."
+                NSLocalizedDescriptionKey: "Não há hooks do Codex para remover."
             ])
         }
         let current = exists ? try Data(contentsOf: url) : Data()
@@ -2492,7 +2492,7 @@ final class HookServer: @unchecked Sendable {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.codex/hooks.json changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.codex/hooks.json mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         try writeJSONFile(data, to: url, suffix: "hooks.json")
@@ -2504,7 +2504,7 @@ final class HookServer: @unchecked Sendable {
         var root = try Self.strictReadJSONObject(at: Self.codexHooksURL, label: "~/.codex/hooks.json")
         if let raw = root["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.codex/hooks.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.codex/hooks.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         let base = hookBase()
@@ -2514,7 +2514,7 @@ final class HookServer: @unchecked Sendable {
             ("SessionStart",    10,  nil),
             ("UserPromptSubmit", 10, nil),
             ("PreToolUse",      10,  nil),
-            ("PermissionRequest", 120, "Waiting for your answer in the notch (Coucou)"),
+            ("PermissionRequest", 120, "Aguardando sua resposta na ilha do Jarvis"),
             ("PostToolUse",     10,  nil),
             ("Stop",            10,  nil),
             ("SubagentStart",   10,  nil),
@@ -2526,7 +2526,7 @@ final class HookServer: @unchecked Sendable {
         for (event, timeout, statusMsg) in events {
             if let raw = hooks[event], !(raw is [[String: Any]]) {
                 throw NSError(domain: "Coucou", code: 2, userInfo: [
-                    NSLocalizedDescriptionKey: "~/.codex/hooks.json: \"hooks\"[\"\(event)\"] has an unexpected type — Coucou has not touched it."
+                    NSLocalizedDescriptionKey: "~/.codex/hooks.json: \"hooks\"[\"\(event)\"] tem um formato inesperado. O Jarvis não alterou o arquivo."
                 ])
             }
             var groups = hooks[event] as? [[String: Any]] ?? []
@@ -2550,7 +2550,7 @@ final class HookServer: @unchecked Sendable {
         var root = try Self.strictReadJSONObject(at: Self.codexHooksURL, label: "~/.codex/hooks.json")
         if let raw = root["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.codex/hooks.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.codex/hooks.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         if var hooks = root["hooks"] as? [String: Any] {
@@ -2570,10 +2570,10 @@ final class HookServer: @unchecked Sendable {
 
     static var copilotHooksURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".copilot/hooks/coucou.json")
+            .appendingPathComponent(".copilot/hooks/jarvis.json")
     }
 
-    /// True when ~/.copilot/hooks/coucou.json already routes Copilot events to Coucou's nb-hook.
+    /// True when ~/.copilot/hooks/jarvis.json already routes Copilot events to Coucou's nb-hook.
     static func copilotHooksInstalled() -> Bool {
         guard let data = try? Data(contentsOf: copilotHooksURL),
               let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -2596,7 +2596,7 @@ final class HookServer: @unchecked Sendable {
         let exists = FileManager.default.fileExists(atPath: url.path)
         if !install && !exists {
             throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "No Copilot hooks to remove."
+                NSLocalizedDescriptionKey: "Não há hooks do Copilot para remover."
             ])
         }
         let current = exists ? try Data(contentsOf: url) : Data()
@@ -2617,11 +2617,11 @@ final class HookServer: @unchecked Sendable {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.copilot/hooks/coucou.json changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.copilot/hooks/jarvis.json mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         if let data = _pendingCopilotData {
-            try writeJSONFile(data, to: url, suffix: "coucou.json")
+            try writeJSONFile(data, to: url, suffix: "jarvis.json")
         } else {
             // Uninstall: delete the file entirely
             try FileManager.default.removeItem(at: url)
@@ -2632,10 +2632,10 @@ final class HookServer: @unchecked Sendable {
 
     private func buildCopilotHooksData() throws -> Data {
         var root = try Self.strictReadJSONObject(at: Self.copilotHooksURL,
-                                                  label: "~/.copilot/hooks/coucou.json")
+                                                  label: "~/.copilot/hooks/jarvis.json")
         if let raw = root["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.copilot/hooks/coucou.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.copilot/hooks/jarvis.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         let base = hookBase()
@@ -2656,7 +2656,7 @@ final class HookServer: @unchecked Sendable {
         for (event, timeout) in events {
             if let raw = hooks[event], !(raw is [[String: Any]]) {
                 throw NSError(domain: "Coucou", code: 2, userInfo: [
-                    NSLocalizedDescriptionKey: "~/.copilot/hooks/coucou.json: \"hooks\"[\"\(event)\"] has an unexpected type — Coucou has not touched it."
+                    NSLocalizedDescriptionKey: "~/.copilot/hooks/jarvis.json: \"hooks\"[\"\(event)\"] tem um formato inesperado. O Jarvis não alterou o arquivo."
                 ])
             }
             var entries = hooks[event] as? [[String: Any]] ?? []
@@ -2672,7 +2672,7 @@ final class HookServer: @unchecked Sendable {
 
     private func withoutCopilotHooks() throws -> Data {
         var root = try Self.strictReadJSONObject(at: Self.copilotHooksURL,
-                                                  label: "~/.copilot/hooks/coucou.json")
+                                                  label: "~/.copilot/hooks/jarvis.json")
         if var hooks = root["hooks"] as? [String: Any] {
             for key in hooks.keys {
                 if var entries = hooks[key] as? [[String: Any]] {
@@ -2722,7 +2722,7 @@ final class HookServer: @unchecked Sendable {
         let exists = FileManager.default.fileExists(atPath: url.path)
         if !install && !exists {
             throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "No Muse Code hooks to remove."
+                NSLocalizedDescriptionKey: "Não há hooks do Muse Code para remover."
             ])
         }
         let current = exists ? try Data(contentsOf: url) : Data()
@@ -2738,7 +2738,7 @@ final class HookServer: @unchecked Sendable {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/muse/settings.json changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.config/muse/settings.json mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         try writeJSONFile(data, to: url, suffix: "settings.json")
@@ -2751,7 +2751,7 @@ final class HookServer: @unchecked Sendable {
                                                       label: "~/.config/muse/settings.json")
         if let raw = settings["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/muse/settings.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.config/muse/settings.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         let base = hookBase()
@@ -2770,7 +2770,7 @@ final class HookServer: @unchecked Sendable {
         for (event, timeoutSec) in events {
             if let raw = hooks[event], !(raw is [[String: Any]]) {
                 throw NSError(domain: "Coucou", code: 2, userInfo: [
-                    NSLocalizedDescriptionKey: "~/.config/muse/settings.json: \"hooks\"[\"\(event)\"] has an unexpected type — Coucou has not touched it."
+                    NSLocalizedDescriptionKey: "~/.config/muse/settings.json: \"hooks\"[\"\(event)\"] tem um formato inesperado. O Jarvis não alterou o arquivo."
                 ])
             }
             var groups = hooks[event] as? [[String: Any]] ?? []
@@ -2794,7 +2794,7 @@ final class HookServer: @unchecked Sendable {
                                                       label: "~/.config/muse/settings.json")
         if let raw = settings["hooks"], !(raw is [String: Any]) {
             throw NSError(domain: "Coucou", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/muse/settings.json: \"hooks\" has an unexpected type — Coucou has not touched it."
+                NSLocalizedDescriptionKey: "~/.config/muse/settings.json: \"hooks\" tem um formato inesperado. O Jarvis não alterou o arquivo."
             ])
         }
         if var hooks = settings["hooks"] as? [String: Any] {
@@ -2830,7 +2830,7 @@ final class HookServer: @unchecked Sendable {
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "'", with: "\\'")
         return """
-// Coucou hook plugin for OpenCode — generated by Coucou.app
+// Coucou hook plugin for OpenCode — generated by Jarvis.app
 // Forwards every event to the Coucou notch (fire-and-forget, never blocks).
 import { spawn } from 'node:child_process';
 
@@ -2891,7 +2891,7 @@ export const CoucouPlugin = async (_ctx) => ({
         if !install {
             guard exists else {
                 throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                    NSLocalizedDescriptionKey: "No OpenCode plugin to remove."
+                    NSLocalizedDescriptionKey: "Não há plugin do OpenCode para remover."
                 ])
             }
             let current = (try? Data(contentsOf: url)) ?? Data()
@@ -2912,7 +2912,7 @@ export const CoucouPlugin = async (_ctx) => ({
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/jarvis.js changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/jarvis.js mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         guard let content = _pendingOpenCodeContent else {
@@ -2938,9 +2938,9 @@ export const CoucouPlugin = async (_ctx) => ({
         let url = Self.openCodePluginURL
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        guard content.contains("generated by Coucou") else {
+        guard content.contains("generated by Jarvis") else {
             throw NSError(domain: "Coucou", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/jarvis.js was not generated by Coucou — not deleting it."
+                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/jarvis.js não foi criado pelo Jarvis; nada foi apagado."
             ])
         }
         try FileManager.default.removeItem(at: url)
@@ -2966,7 +2966,7 @@ export const CoucouPlugin = async (_ctx) => ({
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "'", with: "\\'")
         return """
-// Coucou hook plugin for Amp — generated by Coucou.app
+// Coucou hook plugin for Amp — generated by Jarvis.app
 // Forwards every event to the Coucou notch (display only, never blocks).
 import { spawn } from 'node:child_process';
 
@@ -2999,7 +2999,7 @@ export default function (amp: any): void {
         if !install {
             guard exists else {
                 throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                    NSLocalizedDescriptionKey: "No Amp plugin to remove."
+                    NSLocalizedDescriptionKey: "Não há plugin do Amp para remover."
                 ])
             }
             let current = (try? Data(contentsOf: url)) ?? Data()
@@ -3020,7 +3020,7 @@ export default function (amp: any): void {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/amp/plugins/jarvis.ts changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.config/amp/plugins/jarvis.ts mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         guard let content = _pendingAmpContent else {
@@ -3046,9 +3046,9 @@ export default function (amp: any): void {
         let url = Self.ampPluginURL
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        guard content.contains("generated by Coucou") else {
+        guard content.contains("generated by Jarvis") else {
             throw NSError(domain: "Coucou", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/amp/plugins/jarvis.ts was not generated by Coucou — not deleting it."
+                NSLocalizedDescriptionKey: "~/.config/amp/plugins/jarvis.ts não foi criado pelo Jarvis; nada foi apagado."
             ])
         }
         try FileManager.default.removeItem(at: url)
@@ -3184,7 +3184,7 @@ export default function (amp: any): void {
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "'", with: "\\'")
         return """
-# Coucou hook plugin for Hermes Agent — generated by Coucou.app
+# Coucou hook plugin for Hermes Agent — generated by Jarvis.app
 # Session/tool events → Coucou notch (fire-and-forget, never blocks).
 # Approval transport: uses register_approval_transport when available (future Hermes),
 # falls back to pre_approval_request observer-only hook (hermes 0.15.x).
@@ -3335,7 +3335,7 @@ def register(ctx) -> None:
     private static let hermesPluginYaml = """
 name: coucou
 version: "1.0"
-description: Coucou notch integration — generated by Coucou.app
+description: Coucou notch integration — generated by Jarvis.app
 """
 
     /// Merges Coucou keys into a Hermes config.yaml string without touching other settings.
@@ -3529,7 +3529,7 @@ description: Coucou notch integration — generated by Coucou.app
         if !install {
             guard FileManager.default.fileExists(atPath: Self.hermesInitPyURL.path) else {
                 throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                    NSLocalizedDescriptionKey: "No Hermes plugin to remove."
+                    NSLocalizedDescriptionKey: "Não há plugin do Hermes para remover."
                 ])
             }
             let current = (try? Data(contentsOf: Self.hermesInitPyURL)) ?? Data()
@@ -3550,7 +3550,7 @@ description: Coucou notch integration — generated by Coucou.app
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.hermes/plugins/jarvis/__init__.py changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.hermes/plugins/jarvis/__init__.py mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         let fm = FileManager.default
@@ -3578,9 +3578,9 @@ description: Coucou notch integration — generated by Coucou.app
         let url = Self.hermesInitPyURL
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        guard content.contains("generated by Coucou") else {
+        guard content.contains("generated by Jarvis") else {
             throw NSError(domain: "Coucou", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "~/.hermes/plugins/jarvis/__init__.py was not generated by Coucou — not deleting it."
+                NSLocalizedDescriptionKey: "~/.hermes/plugins/jarvis/__init__.py não foi criado pelo Jarvis; nada foi apagado."
             ])
         }
         // Remove from hermes plugins.enabled first, then delete the files.
@@ -3601,7 +3601,7 @@ description: Coucou notch integration — generated by Coucou.app
         ]
         guard let hermesBin = hermesPaths.first(where: { FileManager.default.fileExists(atPath: $0) }) else {
             throw NSError(domain: "CoucouNoop", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "hermes CLI not found."
+                NSLocalizedDescriptionKey: "A CLI do Hermes não foi encontrada."
             ])
         }
         let proc = Process()
@@ -3637,7 +3637,7 @@ description: Coucou notch integration — generated by Coucou.app
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.hermes/config.yaml changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.hermes/config.yaml mudou desde a prévia. Atualize e tente de novo."
             ])
         }
         let fm = FileManager.default

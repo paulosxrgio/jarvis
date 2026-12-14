@@ -36,4 +36,5 @@ brain/tests/golden-set.json
 NotchBuddy/jarvis.json
 NotchBuddy/Jarvis.xcodeproj/
 NotchBuddy/JarvisResources/Info.plist
+NotchBuddy/JarvisResources/Localizable.xcstrings
 build/jarvis/
