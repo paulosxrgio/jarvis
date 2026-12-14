@@ -91,7 +91,7 @@ struct HubCrewPage: View {
                         .onPreferenceChange(HubCrewPlatforms.self) { platforms = $0 }
                         // where the Mochis live: over everything, letting the clicks through
                         .overlay {
-                            TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: 60), paused: !visible)) { timeline in
+                            TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: 60), paused: !visible || !MochiRenderGate.enabled)) { timeline in // FORK
                                 Canvas { context, size in
                                     _ = timeline.date
                                     party.step(size: size, platforms: platforms)

@@ -212,7 +212,7 @@ struct HubMochiScene: View {
 
     var body: some View {
         GeometryReader { geo in
-            TimelineView(.animation(paused: !visible)) { timeline in
+            TimelineView(.animation(paused: !visible || !MochiRenderGate.enabled)) { timeline in // FORK: still in Jarvis (no endless redraw)
                 let frame = timeline.date
                 Canvas { context, size in
                     _ = frame
@@ -567,7 +567,7 @@ struct HubHeroBackdrop: View {
     @Environment(\.hubVisible) private var visible
 
     var body: some View {
-        TimelineView(.animation(paused: !visible)) { timeline in
+        TimelineView(.animation(paused: !visible || !MochiRenderGate.enabled)) { timeline in // FORK: still in Jarvis (no endless redraw)
             let frame = timeline.date
             Canvas { context, size in
                 _ = frame

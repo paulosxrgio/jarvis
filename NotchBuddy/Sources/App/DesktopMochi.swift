@@ -31,7 +31,7 @@ struct DesktopBotView: View {
     var body: some View {
         // 60 fps like the open island (see MochiFrameClock, #1116).
         TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: 60),
-                                paused: viewState.paused)) { timeline in
+                                paused: viewState.paused || !MochiRenderGate.enabled)) { timeline in // FORK
             Canvas { ctx, size in
                 _ = timeline.date   // force redraw every tick (see BotCanvasView)
 

@@ -921,7 +921,7 @@ private struct OnboardingStageCanvas: View {
     let stage: OnboardingStage
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: 60))) { timeline in
+        TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: 60), paused: !MochiRenderGate.enabled)) { timeline in // FORK
             let frame = timeline.date
             Canvas { context, size in
                 _ = frame

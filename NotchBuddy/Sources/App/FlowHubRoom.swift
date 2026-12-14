@@ -324,7 +324,7 @@ private struct RoomScene: View {
                     .frame(width: geo.size.width, height: geo.size.height)
 
                 TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: MochiFrameClock.miniFPS),
-                                        paused: !visible)) { timeline in
+                                        paused: !visible || !MochiRenderGate.enabled)) { timeline in // FORK
                     let date = timeline.date
                     Canvas { context, _ in
                         context.scaleBy(x: s, y: s)

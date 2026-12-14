@@ -22,7 +22,7 @@ struct BotCanvasView: View {
         // so Mochi moves at the same pace on every screen.
         let fps = MochiFrameClock.fps(open: state.mode == .expanded)
         TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: fps),
-                                paused: state.mode == .hidden || paused)) { timeline in
+                                paused: state.mode == .hidden || paused || !MochiRenderGate.enabled)) { timeline in // FORK
             // The Canvas must capture the frame's date: a closure that doesn't change from
             // one tick to the next is not redrawn, and Mochi froze.
             let frame = timeline.date
@@ -284,7 +284,7 @@ struct MiniBotCanvasView: View {
         // 30 fps: the minis are small, and several draw at once (#1116). Paused in island
         // views that are not shown.
         TimelineView(.animation(minimumInterval: MochiFrameClock.interval(fps: MochiFrameClock.miniFPS),
-                                paused: !viewActive)) { timeline in
+                                paused: !viewActive || !MochiRenderGate.enabled)) { timeline in // FORK
             let frame = timeline.date   // see BotCanvasView: redraw on every tick
             Canvas { context, size in
                 _ = frame
