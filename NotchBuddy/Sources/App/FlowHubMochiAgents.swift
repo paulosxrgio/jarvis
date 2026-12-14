@@ -268,8 +268,10 @@ struct HubMochisTeamPage: View {
                     MochiPresetGallery(presets: presets) { add($0) }
                         .padding(.top, 10)
                 }
-                MochiCommunityGallery { communityFile = CommunityFile(url: $0) }
-                    .padding(.top, 10)
+                if JarvisFeatures.authorServices { // FORK: the community feed is served from Coucou's repository
+                    MochiCommunityGallery { communityFile = CommunityFile(url: $0) }
+                        .padding(.top, 10)
+                }
             } else {
                 HubEmptyState(text: failed ? String(localized: "hub.mochis.error") : String(localized: "hub.mochis.empty"), state: .sleeping, color: "#22D3EE")
             }

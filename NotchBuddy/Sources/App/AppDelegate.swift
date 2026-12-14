@@ -80,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Coucou for Android (off unless the user turned it on in Settings)
         AndroidLinkService.shared.startIfEnabled()
         // Botan, the little screen with a button (off unless the user turned it on in Settings)
-        BotanLinkService.shared.startIfEnabled()
+        if JarvisFeatures.authorServices { BotanLinkService.shared.startIfEnabled() } // FORK
         #endif
     }
 

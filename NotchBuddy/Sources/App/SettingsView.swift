@@ -486,8 +486,10 @@ struct SettingsView: View {
             .settingsAnchor("general.startup")
 
         #if !APPSTORE
-        UpdateSettingsSection()
-            .settingsAnchor("general.update")
+        if JarvisFeatures.upstreamUpdater { // FORK: Coucou's updater is off in Jarvis
+            UpdateSettingsSection()
+                .settingsAnchor("general.update")
+        }
         #endif
 
         GroupBox(String(localized: "Weekly recap")) {
@@ -505,6 +507,7 @@ struct SettingsView: View {
         }
             .settingsAnchor("general.recap")
 
+        #if !JARVIS // FORK: Jarvis is pt-BR only, no language picker
         GroupBox(String(localized: "Language")) {
             VStack(alignment: .leading, spacing: 10) {
                 Picker("", selection: $state.appLanguage) {
@@ -565,6 +568,7 @@ struct SettingsView: View {
             .padding(6)
         }
             .settingsAnchor("general.language")
+        #endif
         }
 
         if shows("general.devices") {
@@ -606,8 +610,10 @@ struct SettingsView: View {
         #if !APPSTORE
         AndroidLinkSettingsBox()
             .settingsAnchor("general.android")
-        BotanLinkSettingsBox()
-            .settingsAnchor("general.botan")
+        if JarvisFeatures.authorServices { // FORK: Botan is the upstream author's device
+            BotanLinkSettingsBox()
+                .settingsAnchor("general.botan")
+        }
         #endif
         }
     }

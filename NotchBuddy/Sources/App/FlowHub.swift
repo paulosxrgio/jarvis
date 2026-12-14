@@ -36,7 +36,10 @@ enum HubPage: String, CaseIterable, Identifiable {
     static let flowPages: [HubPage] = [.dictation, .notes, .insights, .dictionary, .snippets, .styles]
     static let mailPages: [HubPage] = [.mailOverview]
     static let memoryPages: [HubPage] = [.memorySearch, .memoryGraph, .memoryRecurrences, .captures, .clips, .memoryUsage]
-    static let mochiPages: [HubPage] = [.mochisTeam, .mochisResults, .mochisCloud, .mochisTelegram]
+    // FORK: Coucou Cloud is a paid service of the upstream author: not in Jarvis.
+    static let mochiPages: [HubPage] = JarvisFeatures.authorServices
+        ? [.mochisTeam, .mochisResults, .mochisCloud, .mochisTelegram]
+        : [.mochisTeam, .mochisResults, .mochisTelegram]
 
     static let agentPages: [HubPage] = [.agentClaude, .agentCodex, .agentGemini, .agentAntigravity, .agentCopilot,
                                         .agentMuse, .agentOpenCode, .agentAmp, .agentHermes]
@@ -471,7 +474,7 @@ private struct HubSidebar: View {
                 #endif
                 #if !APPSTORE
                 Spacer(minLength: 6)
-                HubPlansButton(router: router)
+                if JarvisFeatures.authorServices { HubPlansButton(router: router) } // FORK
                 #endif
             }
             .padding(.horizontal, 8)
@@ -514,10 +517,10 @@ private struct HubSidebar: View {
         .animation(HubSidebarMotion.slide, value: inSettings)
         #if !APPSTORE
         .onAppear {
-            knock.start {
+            if JarvisFeatures.authorServices { knock.start { // FORK: no crew page
                 NotificationCenter.default.post(name: .triggerEmote, object: BotEmote.proud)
                 router.page = .crew
-            }
+            } }
         }
         .onDisappear { knock.stop() }
         #endif

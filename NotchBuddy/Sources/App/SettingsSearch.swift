@@ -165,6 +165,8 @@ final class SettingsSearch: ObservableObject {
         #if !PHONE_LINK
         list.removeAll { $0.id == "general.iphone" }
         #endif
+        // FORK: Jarvis has no updater of its own here, no Botan and only pt-BR.
+        list.removeAll { ["general.update", "general.botan", "general.language"].contains($0.id) }
         #if APPSTORE
         list.removeAll { $0.id == "general.android" }
         list.removeAll { $0.id == "general.botan" }
