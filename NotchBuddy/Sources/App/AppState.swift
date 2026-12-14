@@ -748,10 +748,16 @@ final class AppState: ObservableObject {
     }
 
     func syncMode() {
+        #if JARVIS
+        // FORK: music playing is resting content too (Spotify/Music need no pill in Jarvis).
+        let hasContent = !tasks.isEmpty || JarvisMusicSources.hasNowPlaying
+        #else
+        let hasContent = !tasks.isEmpty
+        #endif
         // If no tasks and not expanded/peek, go hidden
-        if tasks.isEmpty && mode == .compact {
+        if !hasContent && mode == .compact {
             mode = .hidden
-        } else if !tasks.isEmpty && mode == .hidden && isPresent {
+        } else if hasContent && mode == .hidden && isPresent {
             mode = .compact
         }
     }

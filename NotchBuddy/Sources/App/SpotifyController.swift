@@ -57,7 +57,12 @@ final class SpotifyController: ObservableObject {
     private var volumeTask: Task<Void, Never>?
 
     private var isPillActive: Bool {
-        AppState.shared.activeIntegrations.contains(Self.pillId)
+        #if JARVIS
+        // FORK: Jarvis follows Spotify on its own switch (Ajustes → Música), not the pill.
+        return JarvisMusicSources.spotifyEnabled
+        #else
+        return AppState.shared.activeIntegrations.contains(Self.pillId)
+        #endif
     }
 
     private var automationGranted: Bool {
@@ -114,7 +119,11 @@ final class SpotifyController: ObservableObject {
                 as? NSRunningApplication)?.bundleIdentifier
             guard bundleId == SpotifyController.bundleId else { return }
             Task { @MainActor [weak self] in
+                #if JARVIS
+                guard let self, self.isPillActive else { return } // FORK: read Spotify as soon as it opens
+                #else
                 guard let self, self.automationGranted else { return }
+                #endif
                 self.refresh()
             }
         }
@@ -133,6 +142,18 @@ final class SpotifyController: ObservableObject {
         }
         notifTokens.append(tok3)
 
+        #if JARVIS
+        // FORK: Spotify already open when Jarvis starts: read it now (macOS asks for Automation
+        // the first time). Switched off or on in Ajustes → Música: clear or read again.
+        if isPillActive && isRunning { refresh() }
+        NotificationCenter.default.publisher(for: JarvisMusicSources.changedNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                if self.isPillActive { self.refresh() } else { self.clearState() }
+            }
+            .store(in: &cancellables)
+        #else
         // Pill turned on → read the current track (this is when macOS asks for Automation, right
         // after the user's own click). At launch, only if already granted. Pill turned off → clear.
         var wasActive: Bool? = nil
@@ -149,6 +170,7 @@ final class SpotifyController: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+        #endif
     }
 
     // MARK: - State

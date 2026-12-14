@@ -371,6 +371,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         islandController?.fsm.launch()
         #endif
         HookServer.shared.start()
+        #if JARVIS
+        JarvisMusicSources.start() // FORK: Spotify and Music read from launch, no pill needed
+        _ = JarvisIslandModel.shared
+        #endif
         #if !APPSTORE
         _ = VoiceEngine.shared  // registers system observers; starts mic only if the user enabled voice
         FlowDictation.shared.start()  // watches the dictation key only if Flow dictation is on

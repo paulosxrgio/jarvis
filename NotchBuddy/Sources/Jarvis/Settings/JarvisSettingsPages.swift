@@ -232,24 +232,24 @@ struct JarvisScreenInfo: Identifiable, Equatable {
 // MARK: - Música
 
 struct JarvisMusicSettings: View {
-    @ObservedObject var state: AppState = .shared
     @ObservedObject var spotify: SpotifyController = .shared
+    @AppStorage(JarvisMusicSources.spotifyKey) var spotifyOn = true
+    @AppStorage(JarvisMusicSources.appleMusicKey) var appleMusicOn = true
 
-    private func binding(_ pill: String) -> Binding<Bool> {
-        Binding(get: { state.activeIntegrations.contains(pill) },
-                set: { on in
-                    if on { state.activeIntegrations.insert(pill) } else { state.activeIntegrations.remove(pill) }
-                })
+    private func binding(_ value: Binding<Bool>) -> Binding<Bool> {
+        Binding(get: { value.wrappedValue },
+                set: { value.wrappedValue = $0
+                       NotificationCenter.default.post(name: JarvisMusicSources.changedNotification, object: nil) })
     }
 
     var body: some View {
         Form {
             Section {
-                Toggle(isOn: binding(SpotifyController.pillId)) {
+                Toggle(isOn: binding($spotifyOn)) {
                     HStack(spacing: 8) { BrandIcon(brand: .spotify, size: 20); Text(verbatim: "Spotify") }
                 }
                 .disabled(!spotify.isInstalled)
-                Toggle(isOn: binding("integration_music")) {
+                Toggle(isOn: binding($appleMusicOn)) {
                     HStack(spacing: 8) { BrandIcon(brand: .appleMusic, size: 20); Text(String(localized: "jarvis.settings.music.apple")) }
                 }
                 JarvisFootnote(text: String(localized: "jarvis.settings.music.footnote"))

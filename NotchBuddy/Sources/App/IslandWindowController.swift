@@ -1506,7 +1506,12 @@ final class IslandWindowController: NSWindowController {
 
     func baseMode() -> IslandMode {
         guard state.isPresent else { return .hidden }
+        #if JARVIS
+        // FORK: music playing keeps the compact island.
+        return state.tasks.isEmpty && !JarvisMusicSources.hasNowPlaying ? .hidden : .compact
+        #else
         return state.tasks.isEmpty ? .hidden : .compact
+        #endif
     }
 
     // MARK: - Activity reset (call on any user interaction in island)

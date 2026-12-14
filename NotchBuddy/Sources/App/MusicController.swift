@@ -20,7 +20,11 @@ final class MusicController: ObservableObject {
     private let queue = DispatchQueue(label: Brand.label("music"))
 
     private var isPillActive: Bool {
-        AppState.shared.activeIntegrations.contains("integration_music")
+        #if JARVIS
+        return JarvisMusicSources.appleMusicEnabled // FORK: its own switch, not the pill
+        #else
+        return AppState.shared.activeIntegrations.contains("integration_music")
+        #endif
     }
 
     private init() {
@@ -73,6 +77,20 @@ final class MusicController: ObservableObject {
         }
         notifTokens.append(tok3)
 
+        #if JARVIS
+        // FORK: Music already open at launch: read it (once Automation was granted); the switch
+        // in Ajustes → Música clears or reads again.
+        if isPillActive, isMusicRunning(), UserDefaults.standard.bool(forKey: "coucou.musicAutomationGranted") {
+            fetchAndApply()
+        }
+        NotificationCenter.default.publisher(for: JarvisMusicSources.changedNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                if self.isPillActive { if self.isMusicRunning() { self.fetchAndApply() } } else { self.clearState() }
+            }
+            .store(in: &cancellables)
+        #else
         // Observe activeIntegrations — pill activated → initial read; deactivated → clear
         AppState.shared.$activeIntegrations
             .sink { [weak self] integrations in
@@ -87,6 +105,7 @@ final class MusicController: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+        #endif
     }
 
     // MARK: - Private helpers
