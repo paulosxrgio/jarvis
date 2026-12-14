@@ -10,13 +10,15 @@ O Coucou muda muito: cerca de 12 commits por dia em dezembro de 2026. O Jarvis f
   - assets e sons: o Jarvis usa os próprios.
 - As mudanças nos arquivos do Coucou são pequenas, marcadas com `FORK` e listadas em `fork/PATCHES.md`.
 - Pastas fora do escopo (`windows/`, `android/`, `cloud/`, `relay/`, app de iPhone) ficam intactas. Apagá-las geraria conflito em todo merge.
-- O README, o CLAUDE.md e o CHANGELOG originais foram movidos para `docs/upstream/`. O git aplica ali as mudanças do upstream (detecção de renomeação).
+- O README, o CLAUDE.md e o CHANGELOG da raiz são do Jarvis. O `.gitattributes` os marca com `merge=ours`, então o merge mantém a versão do Jarvis. As versões do Coucou ficam em `docs/upstream/` e são atualizadas por `fork/sync-upstream-docs.sh`.
 
 ## Rotina (semanal)
 ```bash
+git config merge.ours.driver true      # uma vez por clone (README/CLAUDE/CHANGELOG da raiz são do Jarvis)
 git fetch upstream
 git switch -c sync/$(date +%Y-%m-%d)
 git merge upstream/main
+./fork/sync-upstream-docs.sh           # copia README/CLAUDE/CHANGELOG do Coucou para docs/upstream/
 # resolva conflitos: em arquivos com FORK, mantenha o trecho do Jarvis e aceite o resto do upstream
 ./fork/list-patches.sh                 # atualiza a lista de arquivos alterados
 python3 scripts/test-jarvis-l10n.py    # textos novos do Coucou já chegam em pt-BR? (regras de marca)

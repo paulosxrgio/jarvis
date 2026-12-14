@@ -4,3 +4,8 @@ design/** linguist-documentation
 android/gradlew text eol=lf
 android/**/*.sh text eol=lf
 android/**/*.mjs text eol=lf
+# Jarvis: these root files are Jarvis's own; Coucou's versions live in docs/upstream/
+# (refreshed by fork/sync-upstream-docs.sh). Needs: git config merge.ours.driver true
+README.md merge=ours
+CHANGELOG.md merge=ours
+CLAUDE.md merge=ours
