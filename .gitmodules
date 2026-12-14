@@ -1,0 +1,12 @@
+[submodule "referencias/Atoll"]
+	path = referencias/Atoll
+	url = https://github.com/Ebullioscopic/Atoll.git
+[submodule "referencias/code-island"]
+	path = referencias/code-island
+	url = https://github.com/rifqiakrm/code-island.git
+[submodule "referencias/NotchNotify"]
+	path = referencias/NotchNotify
+	url = https://github.com/jakobkollerup/NotchNotify.git
+[submodule "referencias/vorssaint-utils"]
+	path = referencias/vorssaint-utils
+	url = https://github.com/vorssaint/vorssaint-utils.git
