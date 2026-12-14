@@ -50,6 +50,20 @@ final class IslandStateMachine {
     /// True while the island is open because of a hover, until the user clicks inside it.
     private(set) var openedByHover = false
 
+    // FORK (Jarvis): hover behaviour. The defaults keep Coucou's behaviour (tests/IslandHoverTests);
+    // Jarvis sets them from its preferences (IslandWindowController, JarvisIslandBehavior).
+    /// Delay before a hover opens the island. A pointer that leaves sooner opens nothing, so
+    /// crossing the top of the screen never makes the island flash. 0 = at once.
+    var hoverOpenDelay: TimeInterval = 0
+    /// Once the pointer has been over an open island, leaving it folds it after
+    /// `hoverCloseDelay` whatever opened it (hover, click, alert), unless held open or pinned.
+    var closesOnLeave = false
+    /// The pointer is over the island right now (fed by mouseEntered/mouseLeft).
+    private(set) var pointerInside = false
+    /// The pointer has been over the island since it opened.
+    private var pointerVisitedOpen = false
+    private var hoverOpenWork: DispatchWorkItem?
+
     private var petitHideWork: DispatchWorkItem?
     private var homeCollapseWork: DispatchWorkItem?
     private var greetCollapseWork: DispatchWorkItem?
@@ -65,8 +79,14 @@ final class IslandStateMachine {
 
     /// Mouse entered the island notch area
     func mouseEntered() {
+        pointerInside = true
+        if state == .home { pointerVisitedOpen = true }
         if openOnHover, state == .hidden || state == .petit, isHeldOpen?() != true {
             cancelTimers()
+            if hoverOpenDelay > 0 {
+                scheduleHoverOpen()   // FORK: opens only if the pointer stays
+                return
+            }
             openedByHover = true
             transition(to: .home)
             return
@@ -102,6 +122,8 @@ final class IslandStateMachine {
 
     /// Mouse left the island notch area
     func mouseLeft() {
+        pointerInside = false
+        hoverOpenWork?.cancel(); hoverOpenWork = nil   // FORK: a pass-through opens nothing
         switch state {
         case .hidden:
             break
@@ -152,6 +174,7 @@ final class IslandStateMachine {
         openedByHover = false
         guard state != .coucou else { return }
         state = .home
+        pointerVisitedOpen = pointerInside
         if autoClose, isHeldOpen?() != true { scheduleHomeCollapse() }
     }
 
@@ -211,6 +234,32 @@ final class IslandStateMachine {
         schedulePetitHide()
     }
 
+    /// FORK: what holds the island open changed (pin, menu, popover): fold it later if
+    /// nothing holds it anymore and the pointer is away, or stop the countdown if it is held.
+    func holdChanged() {
+        guard state == .home else { return }
+        if isHeldOpen?() == true {
+            homeCollapseWork?.cancel(); homeCollapseWork = nil
+        } else if !pointerInside {
+            scheduleHomeCollapse()
+        }
+    }
+
+    private func scheduleHoverOpen() {
+        hoverOpenWork?.cancel()
+        let item = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.hoverOpenWork = nil
+            guard self.pointerInside, self.state == .hidden || self.state == .petit,
+                  self.isHeldOpen?() != true else { return }
+            self.cancelTimers()
+            self.openedByHover = true
+            self.transition(to: .home)
+        }
+        hoverOpenWork = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + hoverOpenDelay, execute: item)
+    }
+
     // MARK: – Timers
 
     private func schedulePetitHide() {
@@ -231,7 +280,7 @@ final class IslandStateMachine {
             self.transition(to: .petit)
         }
         homeCollapseWork = item
-        let delay = openedByHover ? hoverCloseDelay : homeToPetitDelay
+        let delay = openedByHover || (closesOnLeave && pointerVisitedOpen) ? hoverCloseDelay : homeToPetitDelay
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
     }
 
@@ -245,12 +294,14 @@ final class IslandStateMachine {
         petitHideWork?.cancel();    petitHideWork = nil
         homeCollapseWork?.cancel(); homeCollapseWork = nil
         greetCollapseWork?.cancel(); greetCollapseWork = nil
+        hoverOpenWork?.cancel(); hoverOpenWork = nil
     }
 
     private func transition(to new: State) {
         guard new != state else { return }
         let old = state
         state = new
+        pointerVisitedOpen = new == .home && pointerInside
         onTransition?(old, new)
     }
 

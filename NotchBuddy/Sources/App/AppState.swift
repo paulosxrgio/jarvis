@@ -342,9 +342,16 @@ final class AppState: ObservableObject {
 
     // Auto-close delay — persisted
     // Hovering the island opens it (folds shortly after the pointer leaves) — persisted, off by default
+    #if JARVIS
+    // FORK: Jarvis opens on hover by default (120 ms in, 400 ms out: JarvisIslandBehavior).
+    @Published var openOnHover: Bool = true {
+        didSet { UserDefaults.standard.set(openOnHover, forKey: "openOnHover") }
+    }
+    #else
     @Published var openOnHover: Bool = false {
         didSet { UserDefaults.standard.set(openOnHover, forKey: "openOnHover") }
     }
+    #endif
     /// A click on an agent's pill brings its terminal or app forward too — persisted, off by default.
     @Published var clickOpensWindow: Bool = false {
         didSet { UserDefaults.standard.set(clickOpensWindow, forKey: "clickOpensWindow") }

@@ -20,6 +20,8 @@ final class IslandWindowController: NSWindowController {
     private var autoCloseSubscription: AnyCancellable?
     private var absenceSubscription: AnyCancellable?
     private var openOnHoverSubscription: AnyCancellable?
+    /// FORK (Jarvis): hover delays and menu/popover holds.
+    private var jarvisSubscriptions = Set<AnyCancellable>()
 
     // Confused recovery timer (set by handleDizzy)
     private var confusedRecoveryTimer: DispatchWorkItem?
@@ -301,6 +303,22 @@ final class IslandWindowController: NSWindowController {
         openOnHoverSubscription = state.$openOnHover.sink { [weak self] on in
             self?.fsm.openOnHover = on
         }
+        #if JARVIS && !APPSTORE
+        // FORK: open 120 ms after the pointer arrives, fold 400 ms after it leaves (Ajustes →
+        // Dynamic Island), and a menu or a popover opened from the island keeps it open.
+        fsm.closesOnLeave = true
+        let behavior = JarvisIslandBehavior.shared
+        behavior.$hoverOpenDelayMs.sink { [weak self] ms in self?.fsm.hoverOpenDelay = ms / 1000 }
+            .store(in: &jarvisSubscriptions)
+        behavior.$hoverCloseDelayMs.sink { [weak self] ms in self?.fsm.hoverCloseDelay = ms / 1000 }
+            .store(in: &jarvisSubscriptions)
+        behavior.$menuTracking.dropFirst().removeDuplicates()
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.fsm.holdChanged() } }
+            .store(in: &jarvisSubscriptions)
+        NotificationCenter.default.publisher(for: .jarvisTogglePin)
+            .sink { [weak self] _ in self?.togglePin() }
+            .store(in: &jarvisSubscriptions)
+        #endif
 
         fsm.onTransition = { [weak self] from, to in
             guard let self else { return }
@@ -362,8 +380,15 @@ final class IslandWindowController: NSWindowController {
         // An approval, or an email prepared by voice, stays open until I click.
         #if !APPSTORE
         // A WhatsApp reply being typed holds the island open, like a voice mail draft.
+        #if JARVIS
+        // FORK: pinned by the user (pin button, ⌘P), or a menu/popover of the island is open.
+        fsm.isHeldOpen = { AppState.shared.pendingApproval != nil || AppState.shared.voiceMailDraft != nil
+                           || WhatsAppController.shared.composing || AppState.shared.isPinned
+                           || JarvisIslandBehavior.shared.interactionHolds }
+        #else
         fsm.isHeldOpen = { AppState.shared.pendingApproval != nil || AppState.shared.voiceMailDraft != nil
                            || WhatsAppController.shared.composing }
+        #endif
         #else
         fsm.isHeldOpen = { AppState.shared.pendingApproval != nil || AppState.shared.voiceMailDraft != nil }
         #endif
@@ -835,7 +860,7 @@ final class IslandWindowController: NSWindowController {
         }
         // ⌘P — pin / unpin
         if cmd && event.keyCode == 35 {
-            state.isPinned.toggle()
+            togglePin()
             return true
         }
         // ⌘1–⌘9 — switch to pill by number
@@ -1445,6 +1470,16 @@ final class IslandWindowController: NSWindowController {
 
     func resetActivity() {
         state.lastActivity = .now
+    }
+
+    // MARK: - Pin (FORK: Jarvis pin button and ⌘P)
+
+    /// Pins or unpins the open island. Pinned, it stays open when the pointer leaves; unpinned
+    /// with the pointer away, it folds after the usual short delay.
+    func togglePin() {
+        state.isPinned.toggle()
+        state.objectWillChange.send()   // isPinned is not @Published: the pin button redraws
+        fsm.holdChanged()
     }
 
     // MARK: - Finished task pin (5.2s)
