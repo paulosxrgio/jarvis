@@ -55,9 +55,17 @@ struct JarvisIslandSettings: View {
         Form {
             Section {
                 Toggle(String(localized: "jarvis.settings.island.hover"), isOn: $state.openOnHover)
+                Picker(String(localized: "jarvis.settings.island.speed"), selection: Binding(
+                    get: { behavior.speed?.rawValue ?? "custom" },
+                    set: { if let s = JarvisIslandBehavior.Speed(rawValue: $0) { behavior.apply(s) } })) {
+                    ForEach(JarvisIslandBehavior.Speed.allCases) { Text($0.title).tag($0.rawValue) }
+                    if behavior.speed == nil { Text(String(localized: "jarvis.island.speed.custom")).tag("custom") }
+                }
+                .pickerStyle(.segmented)
+                .disabled(!state.openOnHover)
                 LabeledContent(String(localized: "jarvis.settings.island.open-delay")) {
                     HStack {
-                        Slider(value: $behavior.hoverOpenDelayMs, in: JarvisIslandBehavior.openDelayRange, step: 20)
+                        Slider(value: $behavior.hoverOpenDelayMs, in: JarvisIslandBehavior.openDelayRange, step: 5)
                             .frame(width: 200)
                         Text(verbatim: "\(Int(behavior.hoverOpenDelayMs)) ms").monospacedDigit().frame(width: 64, alignment: .trailing)
                     }
@@ -65,11 +73,20 @@ struct JarvisIslandSettings: View {
                 .disabled(!state.openOnHover)
                 LabeledContent(String(localized: "jarvis.settings.island.close-delay")) {
                     HStack {
-                        Slider(value: $behavior.hoverCloseDelayMs, in: JarvisIslandBehavior.closeDelayRange, step: 50)
+                        Slider(value: $behavior.hoverCloseDelayMs, in: JarvisIslandBehavior.closeDelayRange, step: 25)
                             .frame(width: 200)
                         Text(verbatim: "\(Int(behavior.hoverCloseDelayMs)) ms").monospacedDigit().frame(width: 64, alignment: .trailing)
                     }
                 }
+                LabeledContent(String(localized: "jarvis.settings.island.approach")) {
+                    HStack {
+                        Slider(value: $behavior.approachPt, in: JarvisIslandBehavior.approachRange, step: 2)
+                            .frame(width: 200)
+                        Text(verbatim: "\(Int(behavior.approachPt)) pt").monospacedDigit().frame(width: 64, alignment: .trailing)
+                    }
+                }
+                .disabled(!state.openOnHover)
+                JarvisIslandPreview()
                 JarvisFootnote(text: String(localized: "jarvis.settings.island.hover.footnote"))
                 Button(String(localized: "jarvis.settings.island.reset")) { behavior.resetDefaults() }
             } header: {

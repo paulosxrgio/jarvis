@@ -26,6 +26,58 @@ final class IslandWindowController: NSWindowController {
     private var jarvisHiddenBySystem = false
 
     #if JARVIS
+    /// FORK: the pointer is in the approach zone (or the open island), as the FSM was last told.
+    private var jarvisWasInZone = false
+    /// FORK: last pointer position, for the direction of approach.
+    private var jarvisLastPointer: CGPoint?
+    /// FORK: mouse-moved monitors (global: other apps in front; local: Jarvis in front).
+    private var jarvisPointerMonitors: [Any] = []
+
+    /// What the FSM transitions read as "the pointer is with the island".
+    private var jarvisPointerWithIsland: Bool { jarvisWasInZone }
+
+    private func jarvisInZone(mouse: CGPoint, islandOnScreen: CGRect, inIsland: Bool) -> Bool {
+        defer { jarvisLastPointer = mouse }
+        if jarvisHiddenBySystem || !jarvisScreenVisible && state.pendingApproval == nil { return false }
+        // Open island: its own rect (with Coucou's small margin), no zone.
+        if state.mode == .expanded { return inIsland }
+        let distance = CGFloat(JarvisIslandBehavior.shared.approachPt)
+        if jarvisWasInZone {
+            return inIsland || JarvisApproach.isStaying(pointer: mouse, island: islandOnScreen, distance: distance)
+        }
+        return inIsland || JarvisApproach.isArriving(pointer: mouse, previous: jarvisLastPointer,
+                                                     island: islandOnScreen, distance: distance)
+    }
+
+    /// Mouse-moved events drive the island; no timer. The handlers run on the main thread.
+    private func jarvisInstallPointerEvents() {
+        guard jarvisPointerMonitors.isEmpty else { return }
+        let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged]
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] _ in
+            MainActor.assumeIsolated { self?.jarvisPointerMoved() }
+        }) { jarvisPointerMonitors.append(global) }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.jarvisPointerMoved() }
+            return event
+        }) { jarvisPointerMonitors.append(local) }
+        // The island changes size under a still pointer: check again.
+        state.$mode.removeDuplicates().receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.jarvisPointerMoved() }
+            .store(in: &jarvisSubscriptions)
+        state.$view.removeDuplicates().receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.jarvisPointerMoved() }
+            .store(in: &jarvisSubscriptions)
+    }
+
+    private func jarvisPointerMoved() {
+        guard !screenOff else { return }
+        pollFrame()
+    }
+    #else
+    private var jarvisPointerWithIsland: Bool { wasInIsland }
+    #endif
+
+    #if JARVIS
     /// FORK: the user hid the island on this screen (Ajustes → Monitores). An approval still shows.
     /// Also fades the panel out or in when that changes (called from the pointer poll).
     private func jarvisHiddenOnScreen() -> Bool {
@@ -385,12 +437,12 @@ final class IslandWindowController: NSWindowController {
                 // (e.g. .voiceResult) never linger on a collapsed island.
                 if from == .coucou || from == .listening { self.state.view = self.defaultView() }
                 // Start 60s hide timer if mouse is not currently over the island
-                if !self.wasInIsland { self.fsm.mouseLeft() }
+                if !self.jarvisPointerWithIsland { self.fsm.mouseLeft() } // FORK: approach zone counts
 
             case .home:
                 self.expand(to: self.defaultView())
                 // Start collapse timer if mouse not currently hovering
-                if !self.wasInIsland {
+                if !self.jarvisPointerWithIsland { // FORK
                     self.fsm.mouseLeft()
                 }
 
@@ -505,6 +557,12 @@ final class IslandWindowController: NSWindowController {
         frameTimer = nil
         pollInterval = interval
         guard !screenOff else { return }
+        #if JARVIS
+        // FORK: no timer. The pointer arrives by mouse-moved events, and a change of the
+        // island's mode or view re-checks it (jarvisInstallPointerEvents).
+        jarvisInstallPointerEvents()
+        return
+        #endif
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             // Scheduled on the main run loop: already on the main actor, no Task per tick.
             MainActor.assumeIsolated { self?.pollFrame() }
@@ -592,7 +650,20 @@ final class IslandWindowController: NSWindowController {
         // (a hover-opened island must not start its close timer while the pointer is on it).
         let previouslyInIsland = wasInIsland
         wasInIsland = inIsland
-        if inIsland && !previouslyInIsland {
+        #if JARVIS
+        // FORK: the FSM follows the approach zone (opens before the pointer touches the island,
+        // only when it comes toward it); clicks still follow the island itself (inIsland).
+        let inZone = jarvisInZone(mouse: mouse, islandOnScreen: islandRect.offsetBy(dx: pf.minX, dy: pf.minY),
+                                  inIsland: inIsland)
+        let previouslyInZone = jarvisWasInZone
+        jarvisWasInZone = inZone
+        let pointerEntered = inZone && !previouslyInZone
+        let pointerLeft = !inZone && previouslyInZone
+        #else
+        let pointerEntered = inIsland && !previouslyInIsland
+        let pointerLeft = !inIsland && previouslyInIsland
+        #endif
+        if pointerEntered {
             guard !inAttachDrag else { return }
             // If in coucou: tell greeting to stay open (tc → infinity)
             if fsm.state == .coucou {
@@ -600,7 +671,7 @@ final class IslandWindowController: NSWindowController {
             }
             fsm.mouseEntered()
         }
-        if !inIsland && previouslyInIsland {
+        if pointerLeft {
             fsm.mouseLeft()
         }
 
@@ -712,9 +783,14 @@ final class IslandWindowController: NSWindowController {
         let prev = state.mode
         guard mode != prev else { return }
         let shrinking = modeLevel(mode) < modeLevel(prev)
+        #if JARVIS
+        // FORK: ~200 ms open, ~180 ms close, springs (interruptible, reversible), Reduce Motion honoured.
+        let anim: Animation = shrinking ? JarvisIslandBehavior.closeAnimation() : JarvisIslandBehavior.openAnimation()
+        #else
         let anim: Animation = shrinking
             ? .timingCurve(0.45, 0, 0.2, 1, duration: 0.34)
             : .spring(response: 0.5, dampingFraction: 0.72)
+        #endif
         withAnimation(anim) { state.mode = mode }
         if mode == .expanded { SoundEngine.shared.play("open") }
         if prev == .expanded {

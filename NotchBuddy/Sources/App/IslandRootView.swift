@@ -94,8 +94,14 @@ struct IslandContainer: View {
     private let jarvisMascot = false
     #endif
 
+    #if JARVIS
+    // FORK: ~200 ms open / ~180 ms close springs (interruptible), Reduce Motion honoured.
+    private var openSpring: Animation { JarvisIslandBehavior.openAnimation() }
+    private var closeEase: Animation { JarvisIslandBehavior.closeAnimation() }
+    #else
     private let openSpring = Animation.spring(response: 0.5, dampingFraction: 0.72)
     private let closeEase  = Animation.timingCurve(0.45, 0, 0.2, 1, duration: 0.34)
+    #endif
 
     private var chatPromptHeight: CGFloat {
         let base: CGFloat = 240
@@ -696,9 +702,14 @@ struct IslandContentView: View {
                     // it doesn't push the ZStack taller when inactive.
                     let isTall = v == .prompt || ((v == .mail || v == .whatsNew) && active)
                         || (v == .overview && active && cornerHome)
+                    #if JARVIS
+                    // FORK: the content follows the island at once (no 160 ms wait).
+                    let anim: Animation = active ? .smooth(duration: 0.18).delay(0.03) : .easeIn(duration: 0.1)
+                    #else
                     let anim: Animation = active
                         ? .spring(response: 0.4, dampingFraction: 0.8).delay(0.16)
                         : .easeIn(duration: 0.16)
+                    #endif
                     IslandViewContent(view: v, state: state)
                         // Views behind the active one stay mounted (for the cross-fade)
                         // but stop their endless animations: nobody sees them.

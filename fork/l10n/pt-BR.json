@@ -132,8 +132,8 @@
   "jarvis.settings.island.hover": "Abrir ao passar o ponteiro",
   "jarvis.settings.island.open-delay": "Atraso para abrir",
   "jarvis.settings.island.close-delay": "Atraso para fechar",
-  "jarvis.settings.island.hover.footnote": "A ilha abre quando o ponteiro para sobre ela e fecha pouco depois que ele sai. Clique em Manter aberta (ou ⌘P) para fixá-la; Esc fecha. Menus e janelas abertos a partir da ilha a mantêm aberta.",
-  "jarvis.settings.island.reset": "Restaurar padrões (120 ms e 400 ms)",
+  "jarvis.settings.island.hover.footnote": "A ilha abre quando o ponteiro vem em direção a ela, antes de tocá-la, e fecha pouco depois que ele sai. Passar ao lado ou se afastar não abre. A área de aproximação nunca captura cliques. Use “Manter aberta” (⌘P) para fixá-la; Esc fecha. Teste na prévia acima.",
+  "jarvis.settings.island.reset": "Restaurar padrões (15 ms, 300 ms, 30 pt)",
   "jarvis.settings.compact": "Ilha compacta",
   "jarvis.settings.compact.agents": "Ícones dos agentes ativos",
   "jarvis.settings.compact.activity": "Indicador de atividade",
@@ -172,5 +172,13 @@
   "jarvis.settings.displays.height": "Altura",
   "jarvis.settings.displays.scale": "Escala",
   "jarvis.settings.displays.notch-size": "Nesta tela, a ilha tem o tamanho do notch físico.",
-  "jarvis.settings.displays.reset": "Restaurar padrões desta tela"
+  "jarvis.settings.displays.reset": "Restaurar padrões desta tela",
+  "jarvis.settings.island.speed": "Velocidade",
+  "jarvis.island.speed.fast": "Rápida",
+  "jarvis.island.speed.instant": "Instantânea",
+  "jarvis.island.speed.balanced": "Equilibrada",
+  "jarvis.island.speed.calm": "Calma",
+  "jarvis.island.speed.custom": "Personalizada",
+  "jarvis.settings.island.approach": "Distância de aproximação",
+  "jarvis.settings.island.preview": "Prévia da ilha: passe o ponteiro para testar"
 }
