@@ -21,10 +21,14 @@ INTRODUCED = {
     "pin.fill": 11, "play.fill": 11, "questionmark.bubble": 11, "shield": 11, "sparkle": 11, "sparkles": 11,
     "speaker.fill": 11, "speaker.wave.2.fill": 11, "square.grid.2x2": 11, "terminal": 11, "timer": 11,
     "triangle.fill": 11, "xmark": 11,
+    "doc.on.doc": 11, "checkmark.shield": 11, "cursorarrow.motionlines": 11, "pause.circle": 11, "info.circle": 11,
+    "keyboard": 11, "puzzlepiece.extension": 11, "arrow.triangle.2.circlepath": 11, "rectangle.dashed": 11,
+    "accessibility": 11, "gearshape.2": 11, "magnifyingglass": 11, "waveform": 11,
     # SF Symbols 3 (macOS 12)
+    "rectangle.3.group": 12,
     "shield.lefthalf.filled": 12, "chart.line.uptrend.xyaxis": 12,
     # SF Symbols 4 (macOS 13)
-    "point.3.connected.trianglepath.dotted": 13,
+    "point.3.connected.trianglepath.dotted": 13, "brain": 13, "gauge.with.dots.needle.33percent": 13,
 }
 
 used = set()

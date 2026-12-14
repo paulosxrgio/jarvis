@@ -9,6 +9,8 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORMAT = re.compile(r"%(?:\d+\$)?[-+#0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|ll|[hljztL])?[@diuoxXfFeEgGaAcCsSp]")
 BRAND = re.compile(r"Coucou|Mochi|Botan|louisraille|Louis-CFM|Coucoudoro")
+# Texts that must name Coucou: the MIT attribution, and the promise never to touch its files.
+BRAND_ALLOWED = {"jarvis.about.credits", "jarvis.security.promise.coucou"}
 
 def args(s):
     return Counter(re.sub(r"%\d+\$", "%", a) for a in FORMAT.findall(s.replace("%%", "")))
@@ -35,7 +37,7 @@ for key, entry in strings.items():
         errors.append(f"sem pt-BR: {key!r}")
         continue
     for path, value in units(loc["pt-BR"]):
-        if BRAND.search(value):
+        if BRAND.search(value) and key not in BRAND_ALLOWED:
             errors.append(f"marca do Coucou em {key!r}: {value!r}")
         # Plural/variation units carry only their own argument; check the plain ones.
         if not path and not key.startswith("%") and FORMAT.search(key):

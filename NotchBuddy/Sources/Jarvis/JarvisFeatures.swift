@@ -17,4 +17,13 @@ enum JarvisFeatures {
     /// Coucou's character (Mochi) is protected artwork: Jarvis never shows it, not even as an
     /// option. MochiRenderGate (CoucouKit/BotEngine.swift) stops every drawing of it.
     static let mascotEnabled = false
+
+    /// True in a JARVIS build (for conditions that read better inline than as #if).
+    static let isJarvis: Bool = {
+        #if JARVIS
+        return true
+        #else
+        return false
+        #endif
+    }()
 }

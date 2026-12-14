@@ -543,7 +543,13 @@ private struct HubSidebar: View {
 
             if !inSettings {
                 // Apart from the sections: every setting of Coucou, in one place.
-                HubSidebarSettingsButton { withAnimation(HubSidebarMotion.slide) { router.page = router.lastSettings } }
+                HubSidebarSettingsButton {
+                    #if JARVIS
+                    JarvisSettingsWindowController.shared.show() // FORK: Jarvis's Settings window
+                    #else
+                    withAnimation(HubSidebarMotion.slide) { router.page = router.lastSettings }
+                    #endif
+                }
                     .padding(.top, 6)
                     .transition(.opacity)
             }

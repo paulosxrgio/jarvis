@@ -46,20 +46,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         setupMenuBarItem()
         setupIsland()
-        MachineVitals.shared.start()
+        #if !JARVIS
+        MachineVitals.shared.start() // FORK: Mochi's mood from the Mac's state: nothing to show in Jarvis
+        #endif
         #if !APPSTORE
+        #if JARVIS
+        // FORK: Jarvis Security. Outgoing requests follow the network policy; the clipboard
+        // history (JarvisClipboard, replacing ClipKeeper) watches only after your consent.
+        JarvisNetworkGuard.install()
+        JarvisClipboard.shared.start()
+        #else
         // Memory → Copies: the last texts you copy, in memory only until you keep one.
         ClipKeeper.shared.start()
+        #endif
         // Mochis → Telegram: listens to the paired chat, once a bot is set up.
         TelegramLink.shared.start()
         #if PHONE_LINK
         // Mochis → Its tools: the summary of your services the Mochis were given
         MochiServiceFeed.shared.start()
         #endif
+        #if JARVIS
+        // FORK: no Mochi onboarding and no Coucou window at launch. The first time Jarvis is
+        // opened by hand, its Settings window shows (Geral); after that, a click on the Dock does.
+        if !UserDefaults.standard.bool(forKey: "jarvis.firstLaunchDone") && !FlowHubController.launchedAtLogin() {
+            UserDefaults.standard.set(true, forKey: "jarvis.firstLaunchDone")
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                JarvisSettingsWindowController.shared.show(.general)
+            }
+        }
+        #else
         // A first launch: the onboarding, after Mochi's greeting in the notch (it opens Coucou at the end).
         OnboardingCenter.shared.showAfterGreeting()
+        #endif
         // Opened by hand (Finder, Dock, Spotlight): the Coucou window shows. Not at login.
-        if FlowHubController.openAtLaunch && !FlowHubController.launchedAtLogin() && !OnboardingCenter.shared.showAtLaunch {
+        if FlowHubController.openAtLaunch && !FlowHubController.launchedAtLogin() && !OnboardingCenter.shared.showAtLaunch && !JarvisFeatures.isJarvis {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(600))
                 FlowHubController.shared.show()
@@ -88,8 +109,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if APPSTORE
         openIsland()
         #else
+        #if JARVIS
+        JarvisSettingsWindowController.shared.show() // FORK: the Jarvis window
+        #else
         // A click on the Dock icon: the Coucou window.
         FlowHubController.shared.show()
+        #endif
         #endif
         return true
     }
@@ -263,9 +288,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The island floats above every window; fold it away so it can't cover Settings.
         if AppState.shared.mode == .expanded { islandController?.collapse() }
         #if !APPSTORE
-        // Everything in one place: Settings are the notch's pages of the Coucou window.
         let section = UserDefaults.standard.string(forKey: "settingsSection") ?? "general"
+        #if JARVIS
+        // FORK: Jarvis's own Settings window.
+        JarvisSettingsWindowController.shared.show(JarvisSettingsCategory.from(section: section))
+        UserDefaults.standard.removeObject(forKey: "settingsSection")
+        #else
+        // Everything in one place: Settings are the notch's pages of the Coucou window.
         FlowHubController.shared.show(HubPage.forSettings(section))
+        #endif
         #else
 
         if let w = settingsWindow, w.isVisible {
@@ -390,16 +421,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                name: .openFullSettings, object: nil)
         // After the greeting ends, fly Mochi back to the desktop if it was there at last quit
         NotificationCenter.default.addObserver(forName: .greetComplete, object: nil, queue: .main) { [weak self] _ in
-            DesktopMochiController.shared.launchFlyIfNeeded()
-            self?.checkMondayRecap()
+            MainActor.assumeIsolated { // FORK: main queue
+                DesktopMochiController.shared.launchFlyIfNeeded()
+                self?.checkMondayRecap()
+            }
         }
         // Check for Monday recap on wake and when a new session/prompt arrives
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification,
                                                           object: nil, queue: .main) { [weak self] _ in
-            self?.checkMondayRecap()
+            MainActor.assumeIsolated { self?.checkMondayRecap() } // FORK: main queue
         }
         NotificationCenter.default.addObserver(forName: .checkMondayRecap, object: nil, queue: .main) { [weak self] _ in
-            self?.checkMondayRecap()
+            MainActor.assumeIsolated { self?.checkMondayRecap() } // FORK
         }
         #if !APPSTORE
         _ = MusicController.shared
