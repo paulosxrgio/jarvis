@@ -134,8 +134,8 @@ final class NoteTaker: ObservableObject {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             // One clock for both recordings, so the Mac's sound lines up with the microphone.
             let origin = DispatchTime.now().uptimeNanoseconds
-            let micChannel = try ChannelRecorder(url: dir.appendingPathComponent("mic.wav"), label: "fr.louisraille.NotchBuddy.notetaker.mic", origin: origin)
-            let systemChannel = try ChannelRecorder(url: dir.appendingPathComponent("system.wav"), label: "fr.louisraille.NotchBuddy.notetaker.sys", origin: origin)
+            let micChannel = try ChannelRecorder(url: dir.appendingPathComponent("mic.wav"), label: Brand.label("notetaker.mic"), origin: origin)
+            let systemChannel = try ChannelRecorder(url: dir.appendingPathComponent("system.wav"), label: Brand.label("notetaker.sys"), origin: origin)
             let mic = MicCapture()
             guard mic.start(sink: { micChannel.append($0) }) else {
                 startError = String(localized: "notes.error.mic")

@@ -14,7 +14,7 @@ final class HookServer: @unchecked Sendable {
     // Support directory paths
     static var supportDir: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("NotchBuddy")
+            .appendingPathComponent(Brand.supportFolderName) // FORK: Jarvis data folder
     }
     static var socketPath: String {
         #if APPSTORE
@@ -27,7 +27,7 @@ final class HookServer: @unchecked Sendable {
     }
     // hookScriptPath is only used by the non-App Store build.
     // App Store build derives the command from the panel-selected claudeURL in buildHooksData(claudeURL:).
-    static var hookScriptPath: String { supportDir.appendingPathComponent("nb-hook").path }
+    static var hookScriptPath: String { supportDir.appendingPathComponent(Brand.hookName).path } // FORK
 
     // No approval blocking state — notch is notification-only, user answers in VS Code
 
@@ -1325,7 +1325,7 @@ final class HookServer: @unchecked Sendable {
               let groups = coucou["PreToolUse"] as? [[String: Any]] else { return nil }
         for group in groups {
             for hook in group["hooks"] as? [[String: Any]] ?? [] {
-                guard let cmd = hook["command"] as? String, cmd.contains("nb-hook") else { continue }
+                guard let cmd = hook["command"] as? String, cmd.contains(Brand.hookName) else { continue }
                 // Antigravity's default when no timeout is written is 30 s.
                 return (hook["timeout"] as? NSNumber)?.intValue ?? 30
             }
@@ -1771,7 +1771,7 @@ final class HookServer: @unchecked Sendable {
         try? nbHookShellWrapper.write(to: wrapperURL, atomically: true, encoding: .utf8)
         _ = try? FileManager.default.setAttributes([.posixPermissions: 0o755 as NSNumber], ofItemAtPath: wrapperURL.path)
         // nb-hook.py: Python relay
-        let pyURL = wrapperURL.deletingLastPathComponent().appendingPathComponent("nb-hook.py")
+        let pyURL = wrapperURL.deletingLastPathComponent().appendingPathComponent(Brand.hookName + ".py") /* FORK */
         try? nbHookPythonGitHub.write(to: pyURL, atomically: true, encoding: .utf8)
         _ = try? FileManager.default.setAttributes([.posixPermissions: 0o755 as NSNumber], ofItemAtPath: pyURL.path)
         #endif
@@ -1806,7 +1806,7 @@ final class HookServer: @unchecked Sendable {
                 if let hookList = matcher["hooks"] as? [[String: Any]] {
                     for hook in hookList {
                         if let cmd = hook["command"] as? String,
-                           cmd.contains("NotchBuddy") || cmd.contains("coucou") {
+                           Brand.isOwnHookCommand(cmd) /* FORK */ {
                             hasCoucouHooks = true
                             if let timeout = hook["timeout"] as? Int, timeout < 120 { return true }
                         }
@@ -1822,7 +1822,7 @@ final class HookServer: @unchecked Sendable {
                 (m["matcher"] as? String) == "AskUserQuestion"
                 && (m["hooks"] as? [[String: Any]])?.contains {
                     let cmd = $0["command"] as? String ?? ""
-                    return cmd.contains("NotchBuddy") || cmd.contains("coucou")
+                    return Brand.isOwnHookCommand(cmd) /* FORK */
                 } ?? false
             }
             if !hasAskEntry { return true }
@@ -1942,7 +1942,7 @@ final class HookServer: @unchecked Sendable {
               let settings = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let sl = settings["statusLine"] as? [String: Any],
               let cmd = sl["command"] as? String else { return false }
-        return cmd.contains("nb-hook")
+        return cmd.contains(Brand.hookName)
     }
 
     private var _pendingStatusLineData: Data?
@@ -1985,7 +1985,7 @@ final class HookServer: @unchecked Sendable {
             }
 
             if let existing = oldSL,
-               let cmd = existing["command"] as? String, !cmd.contains("nb-hook") {
+               let cmd = existing["command"] as? String, !cmd.contains(Brand.hookName) {
                 // Keep existing object but swap command; save old for later restoration
                 var updated = existing
                 updated["command"] = quotedCmd
@@ -1993,7 +1993,7 @@ final class HookServer: @unchecked Sendable {
                 _pendingPreviousData = try? JSONSerialization.data(withJSONObject: existing,
                                                                    options: [.prettyPrinted, .sortedKeys])
             } else if let existing = oldSL,
-                      let cmd = existing["command"] as? String, cmd.contains("nb-hook") {
+                      let cmd = existing["command"] as? String, cmd.contains(Brand.hookName) {
                 // Already installed — rebuild to update path if needed, keep other fields
                 var updated = existing
                 updated["command"] = quotedCmd
@@ -2003,7 +2003,7 @@ final class HookServer: @unchecked Sendable {
             }
         } else {
             // Uninstall: only if it's ours
-            if let cur = oldSL, let cmd = cur["command"] as? String, cmd.contains("nb-hook") {
+            if let cur = oldSL, let cmd = cur["command"] as? String, cmd.contains(Brand.hookName) {
                 if let prevData = try? Data(contentsOf: statusLinePreviousURL),
                    let prevObj = (try? JSONSerialization.jsonObject(with: prevData)) as? [String: Any] {
                     newSL = prevObj
@@ -2069,10 +2069,10 @@ final class HookServer: @unchecked Sendable {
         // Write nb-hook (shell wrapper) + nb-hook.py (Python relay) into ~/.claude/coucou/
         let coucouDir = claudeURL.appendingPathComponent("coucou")
         try FileManager.default.createDirectory(at: coucouDir, withIntermediateDirectories: true)
-        let wrapperURL = coucouDir.appendingPathComponent("nb-hook")
+        let wrapperURL = coucouDir.appendingPathComponent(Brand.hookName) // FORK
         try nbHookShellWrapper.write(to: wrapperURL, atomically: true, encoding: .utf8)
         _ = try? FileManager.default.setAttributes([.posixPermissions: 0o755 as NSNumber], ofItemAtPath: wrapperURL.path)
-        let pyURL = coucouDir.appendingPathComponent("nb-hook.py")
+        let pyURL = coucouDir.appendingPathComponent(Brand.hookName + ".py") /* FORK */
         try nbHookPythonAppStore.write(to: pyURL, atomically: true, encoding: .utf8)
         _ = try? FileManager.default.setAttributes([.posixPermissions: 0o755 as NSNumber], ofItemAtPath: pyURL.path)
 
@@ -2177,10 +2177,10 @@ final class HookServer: @unchecked Sendable {
     private func removeNbHookEntries(from groups: [[String: Any]]) -> [[String: Any]] {
         groups.compactMap { group -> [String: Any]? in
             // Legacy flat entry — command at group level
-            if let cmd = group["command"] as? String, cmd.contains("nb-hook") { return nil }
+            if let cmd = group["command"] as? String, cmd.contains(Brand.hookName) { return nil }
             // Group format — filter inner hooks
             if var innerHooks = group["hooks"] as? [[String: Any]] {
-                innerHooks.removeAll { ($0["command"] as? String)?.contains("nb-hook") == true }
+                innerHooks.removeAll { ($0["command"] as? String)?.contains(Brand.hookName) == true }
                 if innerHooks.isEmpty { return nil }
                 var updated = group
                 updated["hooks"] = innerHooks
@@ -2212,12 +2212,12 @@ final class HookServer: @unchecked Sendable {
                 if let innerHooks = group["hooks"] as? [[String: Any]] {
                     for hook in innerHooks {
                         if let cmd = hook["command"] as? String,
-                           cmd.contains("nb-hook"), cmd.contains("--agent gemini") { return true }
+                           cmd.contains(Brand.hookName), cmd.contains("--agent gemini") { return true }
                     }
                 }
                 // Legacy flat entry
                 if let cmd = group["command"] as? String,
-                   cmd.contains("nb-hook"), cmd.contains("--agent gemini") { return true }
+                   cmd.contains(Brand.hookName), cmd.contains("--agent gemini") { return true }
             }
         }
         return false
@@ -2229,7 +2229,7 @@ final class HookServer: @unchecked Sendable {
               let coucou = root["coucou"] else { return false }
         let json = (try? JSONSerialization.data(withJSONObject: coucou))
             .flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        return json.contains("nb-hook")
+        return json.contains(Brand.hookName)
     }
 
     // MARK: Gemini CLI – preview / write
@@ -2460,7 +2460,7 @@ final class HookServer: @unchecked Sendable {
                 if let innerHooks = group["hooks"] as? [[String: Any]] {
                     for hook in innerHooks {
                         if let cmd = hook["command"] as? String,
-                           cmd.contains("nb-hook"), cmd.contains("--agent codex") { return true }
+                           cmd.contains(Brand.hookName), cmd.contains("--agent codex") { return true }
                     }
                 }
             }
@@ -2582,7 +2582,7 @@ final class HookServer: @unchecked Sendable {
             guard let entries = value as? [[String: Any]] else { continue }
             for entry in entries {
                 if let cmd = entry["bash"] as? String,
-                   cmd.contains("nb-hook"), cmd.contains("--agent copilot") { return true }
+                   cmd.contains(Brand.hookName), cmd.contains("--agent copilot") { return true }
             }
         }
         return false
@@ -2660,7 +2660,7 @@ final class HookServer: @unchecked Sendable {
                 ])
             }
             var entries = hooks[event] as? [[String: Any]] ?? []
-            entries.removeAll { ($0["bash"] as? String)?.contains("nb-hook") == true }
+            entries.removeAll { ($0["bash"] as? String)?.contains(Brand.hookName) == true }
             entries.append(["type": "command", "bash": "\(base) --agent copilot \(event)", "timeoutSec": timeout])
             hooks[event] = entries
         }
@@ -2676,7 +2676,7 @@ final class HookServer: @unchecked Sendable {
         if var hooks = root["hooks"] as? [String: Any] {
             for key in hooks.keys {
                 if var entries = hooks[key] as? [[String: Any]] {
-                    entries.removeAll { ($0["command"] as? String)?.contains("nb-hook") == true }
+                    entries.removeAll { ($0["command"] as? String)?.contains(Brand.hookName) == true }
                     if entries.isEmpty { hooks.removeValue(forKey: key) } else { hooks[key] = entries }
                 }
             }
@@ -2704,11 +2704,11 @@ final class HookServer: @unchecked Sendable {
                 if let innerHooks = group["hooks"] as? [[String: Any]] {
                     for h in innerHooks {
                         if let cmd = h["command"] as? String,
-                           cmd.contains("nb-hook"), cmd.contains("--agent muse") { return true }
+                           cmd.contains(Brand.hookName), cmd.contains("--agent muse") { return true }
                     }
                 }
                 if let cmd = group["command"] as? String,
-                   cmd.contains("nb-hook"), cmd.contains("--agent muse") { return true }
+                   cmd.contains(Brand.hookName), cmd.contains("--agent muse") { return true }
             }
         }
         return false
@@ -2817,12 +2817,12 @@ final class HookServer: @unchecked Sendable {
 
     static var openCodePluginURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".config/opencode/plugins/coucou.js")
+            .appendingPathComponent(".config/opencode/plugins/jarvis.js")
     }
 
     static func openCodePluginInstalled() -> Bool {
         guard let content = try? String(contentsOf: openCodePluginURL, encoding: .utf8) else { return false }
-        return content.contains("nb-hook") && content.contains("opencode")
+        return content.contains(Brand.hookName) && content.contains("opencode")
     }
 
     private func buildOpenCodePluginContent() -> String {
@@ -2912,7 +2912,7 @@ export const CoucouPlugin = async (_ctx) => ({
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/coucou.js changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/jarvis.js changed since preview. Refresh and try again."
             ])
         }
         guard let content = _pendingOpenCodeContent else {
@@ -2940,7 +2940,7 @@ export const CoucouPlugin = async (_ctx) => ({
         let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         guard content.contains("generated by Coucou") else {
             throw NSError(domain: "Coucou", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/coucou.js was not generated by Coucou — not deleting it."
+                NSLocalizedDescriptionKey: "~/.config/opencode/plugins/jarvis.js was not generated by Coucou — not deleting it."
             ])
         }
         try FileManager.default.removeItem(at: url)
@@ -2953,12 +2953,12 @@ export const CoucouPlugin = async (_ctx) => ({
 
     static var ampPluginURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".config/amp/plugins/coucou.ts")
+            .appendingPathComponent(".config/amp/plugins/jarvis.ts")
     }
 
     static func ampPluginInstalled() -> Bool {
         guard let content = try? String(contentsOf: ampPluginURL, encoding: .utf8) else { return false }
-        return content.contains("nb-hook") && content.contains("'amp'")
+        return content.contains(Brand.hookName) && content.contains("'amp'")
     }
 
     private func buildAmpPluginContent() -> String {
@@ -3020,7 +3020,7 @@ export default function (amp: any): void {
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/amp/plugins/coucou.ts changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.config/amp/plugins/jarvis.ts changed since preview. Refresh and try again."
             ])
         }
         guard let content = _pendingAmpContent else {
@@ -3048,7 +3048,7 @@ export default function (amp: any): void {
         let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         guard content.contains("generated by Coucou") else {
             throw NSError(domain: "Coucou", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "~/.config/amp/plugins/coucou.ts was not generated by Coucou — not deleting it."
+                NSLocalizedDescriptionKey: "~/.config/amp/plugins/jarvis.ts was not generated by Coucou — not deleting it."
             ])
         }
         try FileManager.default.removeItem(at: url)
@@ -3063,7 +3063,7 @@ export default function (amp: any): void {
 
     static var hermesPluginDir: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".hermes/plugins/coucou")
+            .appendingPathComponent(".hermes/plugins/jarvis")
     }
     static var hermesInitPyURL: URL { hermesPluginDir.appendingPathComponent("__init__.py") }
     static var hermesPluginYamlURL: URL { hermesPluginDir.appendingPathComponent("plugin.yaml") }
@@ -3073,7 +3073,7 @@ export default function (amp: any): void {
 
     static func hermesPluginInstalled() -> Bool {
         guard let content = try? String(contentsOf: hermesInitPyURL, encoding: .utf8) else { return false }
-        return content.contains("nb-hook") && content.contains("hermes")
+        return content.contains(Brand.hookName) && content.contains("hermes")
     }
 
     /// Returns true if the installed Hermes version exposes register_approval_transport.
@@ -3550,7 +3550,7 @@ description: Coucou notch integration — generated by Coucou.app
         let current = (try? Data(contentsOf: url)) ?? Data()
         guard sha256Hex(current) == fp else {
             throw NSError(domain: "Coucou", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "~/.hermes/plugins/coucou/__init__.py changed since preview. Refresh and try again."
+                NSLocalizedDescriptionKey: "~/.hermes/plugins/jarvis/__init__.py changed since preview. Refresh and try again."
             ])
         }
         let fm = FileManager.default
@@ -3580,7 +3580,7 @@ description: Coucou notch integration — generated by Coucou.app
         let content = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         guard content.contains("generated by Coucou") else {
             throw NSError(domain: "Coucou", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "~/.hermes/plugins/coucou/__init__.py was not generated by Coucou — not deleting it."
+                NSLocalizedDescriptionKey: "~/.hermes/plugins/jarvis/__init__.py was not generated by Coucou — not deleting it."
             ])
         }
         // Remove from hermes plugins.enabled first, then delete the files.
@@ -3689,7 +3689,7 @@ else
 fi
 out=""
 if [ -n "$PY" ]; then
-    out=$("$PY" "$HOOK_DIR/nb-hook.py" "$@" 2>/dev/null)
+    out=$("$PY" "$HOOK_DIR/jarvis-hook.py" "$@" 2>/dev/null)
     rc=$?
     if [ "$rc" -ne 0 ] || [ -z "$out" ]; then
         out=""
@@ -4004,7 +4004,7 @@ def main():
     # COUCOU_SOCKET points the relay at another socket, for instance the one an
     # `ssh -R` tunnel forwards from the Mac to a remote machine (docs/REMOTE.md).
     socket_path = os.path.expanduser(
-        os.environ.get('COUCOU_SOCKET') or '~/Library/Application Support/NotchBuddy/nb.sock'
+        os.environ.get('JARVIS_SOCKET') or '~/Library/Application Support/Jarvis/nb.sock'
     )
 
     # --statusline mode: relay rate_limits to Coucou, then delegate to saved previous

@@ -18,7 +18,7 @@ final class CaptureHistory: ObservableObject {
     static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("Coucou/Captures", isDirectory: true)
+        return base.appendingPathComponent(Brand.supportFolderName + "/Captures", isDirectory: true)
     }
 
     enum Kind { case zone, screen, annotated }

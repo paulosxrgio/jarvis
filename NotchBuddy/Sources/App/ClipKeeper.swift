@@ -50,7 +50,7 @@ final class ClipKeeper: ObservableObject {
     static var file: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("Coucou/Clips/kept.json")
+        return base.appendingPathComponent(Brand.supportFolderName + "/Clips/kept.json")
     }
 
     private init() {

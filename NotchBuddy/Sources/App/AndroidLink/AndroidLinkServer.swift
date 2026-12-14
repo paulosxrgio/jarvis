@@ -51,7 +51,7 @@ final class AndroidLinkServer: @unchecked Sendable {
     /// Pause before answering a wrong token.
     static let authPenalty: TimeInterval = 0.4
 
-    private let queue = DispatchQueue(label: "fr.louisraille.NotchBuddy.androidlink", qos: .utility)
+    private let queue = DispatchQueue(label: Brand.label("androidlink"), qos: .utility)
     private let hub: AndroidLinkHub
     private let features: AndroidLinkFeatures
     /// nil: this server has no chat (the tests).

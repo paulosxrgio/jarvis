@@ -36,7 +36,7 @@ final class YandexMusicController: ObservableObject {
 
     private var notifTokens: [Any] = []
     private var cancellables = Set<AnyCancellable>()
-    private let queue = DispatchQueue(label: "fr.louisraille.coucou.yandexmusic")
+    private let queue = DispatchQueue(label: Brand.label("yandexmusic"))
 
     private var watcher: Process?
     private var watcherGeneration = 0
