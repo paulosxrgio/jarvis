@@ -5,6 +5,7 @@ Todo o código novo do Jarvis fica fora desta lista (NotchBuddy/Sources/Jarvis, 
 
 | Arquivo | Linhas (+/−) | Marcadores FORK |
 |---|---|---|
+| `.gitattributes` | +5 / −0 | 0 |
 | `NotchBuddy/Sources/App/AndroidLink/AndroidLinkAppChat.swift` | +1 / −1 | 0 |
 | `NotchBuddy/Sources/App/AndroidLink/AndroidLinkServer.swift` | +1 / −1 | 0 |
 | `NotchBuddy/Sources/App/AppDelegate.swift` | +9 / −4 | 2 |
