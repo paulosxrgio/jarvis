@@ -59,6 +59,9 @@ def main():
         if not target or not re.search(r"^          - zh-Hant$", target[1], re.M):
             errors.append(f"{name}: zh-Hant is missing from bundle localizations")
     for path in (ROOT / "NotchBuddy/Sources").rglob("*.swift"):
+        # FORK (Jarvis): Jarvis's keys live in fork/l10n/pt-BR.json (scripts/test-jarvis-l10n.py).
+        if "Sources/Jarvis" in path.as_posix():
+            continue
         if any(part in {"Phone", "Widgets", "NotificationContent"} for part in path.parts):
             continue
         for literal in re.findall(r'(?:String\(localized:\s*|(?:Text|Button|Toggle|SecureField|TextField|Picker|Label|GroupBox|help|accessibilityLabel|navigationTitle)\(\s*)"((?:\\.|[^"\\])*)"', path.read_text()):
@@ -66,6 +69,8 @@ def main():
                 continue
             literal = re.sub(r"\\u\{([0-9a-fA-F]+)\}", lambda match: json.dumps(chr(int(match[1], 16)))[1:-1], literal)
             key = json.loads('"' + literal + '"')
+            if key.startswith("jarvis."):  # FORK (Jarvis): checked by scripts/test-jarvis-l10n.py
+                continue
             if key.strip() and not key.isdecimal() and key not in catalog["strings"]:
                 errors.append(f"{path.name}: localized key {key!r} is missing from the catalog")
     if errors:

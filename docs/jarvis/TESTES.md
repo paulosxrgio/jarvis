@@ -11,6 +11,8 @@ O desenvolvimento desta etapa aconteceu num contêiner Linux, sem Xcode. **O app
 | Testes novos do Jarvis | `test-jarvis-island-hover.sh` (7 casos), `test-jarvis-wake.sh` (10), `test-jarvis-notifications.sh` (6), `test-claude-hooks.sh` (11, adaptado) | ✅ |
 | Catálogo pt-BR (2.216 chaves, sem marcas do Coucou, argumentos de formatação, chaves usadas no código) | `scripts/test-jarvis-l10n.py` | ✅ |
 | SF Symbols × macOS 15 (48 símbolos) | `scripts/test-jarvis-symbols.py` | ✅ (tabela de versões mantida à mão) |
+| Catálogo do Coucou (zh-Hant, plurais, argumentos; chaves `jarvis.*` ficam com o teste do Jarvis) | `scripts/test-localization.py` | ✅ |
+| Sintaxe de todo o código Swift do projeto (369 arquivos) | `swiftc -parse` | ✅ |
 | Geração do projeto Xcode do Jarvis | XcodeGen 2.44.1 compilado em Linux | ✅ alvo `Jarvis`, bundle id, assinatura, `JARVIS`, recursos próprios |
 | Remoção dos hooks do Jarvis sem tocar nos do Coucou | `fork/remove-jarvis-hooks.py` em arquivo de exemplo | ✅ |
 
