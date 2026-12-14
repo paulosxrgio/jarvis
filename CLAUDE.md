@@ -1,35 +1,57 @@
-# Coucou — guide for AI coding agents
+# Jarvis — guia para agentes de IA
 
-Coucou is a native macOS app (`NotchBuddy/`); `windows/` is the Tauri version for Windows and Linux. Mochi, a small animated character living in the MacBook notch, shows AI coding agent sessions (Claude Code, Gemini CLI, Antigravity and more) and a few integrations, and lets the user approve, answer, chat and drop files from the notch.
+O Jarvis é um app nativo para macOS, de uso pessoal, construído como **fork fino do Coucou** (`louis-cfm/coucou`, MIT). Ele vive no alto da tela como uma Dynamic Island. Lá ele acompanha agentes de IA (Claude Code, Codex, Gemini CLI e outros), mostra aprovações, música (Spotify e Música) e notificações. A interface é só em português do Brasil.
 
-## Where things are
-- `NotchBuddy/Sources/App/` — Mac-only Swift code. `NotchBuddy/Sources/CoucouKit/` — code shared with the iPhone app (Mochi's BotEngine and outfits, pills, diff, models). `NotchBuddy/Sources/Phone/` — iPhone app (`CoucouPhone` target), with its widgets in `Sources/Widgets/` and the expanded approval notification in `Sources/NotificationContent/`. `NotchBuddy/Resources/sounds/` — the 28 WAV sounds. `NotchBuddy/project.yml` — XcodeGen project (never edit the `.xcodeproj` by hand).
-- `NotchBuddy/Sources/CoucouKit/PillCatalog.swift` — single source of truth for all declared pills (workspace tools, agents, AI providers, services). Every pill ID, color, category and subtitle lives here.
-- `docs/SPEC.md`, `docs/INTEGRATIONS.md` — behaviour, views, states, integrations (in French).
-- `design/prototype/notch-buddy.html` — original prototype, the visual source of truth. `design/captures/` — target screenshots.
-- `windows/` — the Tauri app for Windows and Linux: Rust in `src-tauri/`, TypeScript in `src/`, the `coucou-hook` relay in `hook/`. `windows/README.md` lists what differs from the Mac.
-- `docs/*.html` — the GitHub Pages site (privacy, terms, support, legal notice).
-- `relay/` — the Coucou relay, a stateless Cloudflare Worker that forwards the iPhone Live Activity pushes (it holds the APNs key, which must never ship in an app). See `relay/README.md`.
+O guia original do Coucou está em `docs/upstream/CLAUDE.md`. Ele ainda vale para o código herdado, **exceto onde este arquivo diz o contrário**.
+
+## Onde as coisas ficam
+- `NotchBuddy/Sources/Jarvis/`: todo o código novo do Jarvis.
+  - `Brand.swift`: identidade.
+  - `JarvisFeatures.swift`: o que o fork desliga.
+  - `JarvisPrompts.swift`: idioma e nome usados nos prompts de IA.
+  - `JarvisIslandBehavior.swift`: tempos de hover.
+  - `Design/`: tokens, componentes e `BrandIcon`.
+  - `Island/`: views e modelo da ilha.
+  - `Settings/`: páginas de Ajustes.
+- `NotchBuddy/JarvisResources/`: ícone, ícone de menu, marcas oficiais (`Brand/`) e sons próprios. Os arquivos `Info.plist` e `Localizable.xcstrings` desta pasta são **gerados** pelo build.
+- `NotchBuddy/Sources/App/`, `CoucouKit/`: código do Coucou. Só mude o necessário, com o marcador `FORK` (veja `fork/PATCHES.md`).
+- `fork/`: geradores do fork.
+  - `make-jarvis-spec.py`: projeto XcodeGen.
+  - `make-jarvis-catalog.py` e `l10n/pt-BR.json`: textos.
+  - `branding/`: ícones, sons e marcas.
+  - `check-bundle.py`, `remove-jarvis-hooks.py`, `list-patches.sh`.
+- `scripts/jarvis/`: `build.sh`, `install.sh`, `uninstall.sh` e `test.sh`.
+- `referencias/`: submódulos de consulta (Atoll, code-island, NotchNotify, vorssaint-utils). Veja `referencias/LEIA-ME.md`.
+- Documentação: `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `DESIGN_SYSTEM.md` e `docs/jarvis/`.
 
 ## Build
 ```
-cd NotchBuddy && xcodegen && xcodebuild -scheme NotchBuddy -configuration Debug build
+./scripts/jarvis/build.sh      # gera jarvis.json + catálogo pt-BR e compila Jarvis.app (Release, arm64)
+./scripts/jarvis/install.sh    # instala em /Applications/Jarvis.app
+./scripts/jarvis/test.sh       # todos os testes
 ```
-To run it day to day on the Mac (signed, iPhone link, permissions kept across builds): `./scripts/dev-install.sh` — it installs the only Coucou in /Applications and removes the copies earlier builds left.
-Windows and Linux: `cd windows && npm install && npm run tauri dev`
+Nunca use `scripts/dev-install.sh` nem `scripts/release.sh` (são do Coucou e instalam o Coucou). Nunca edite `.xcodeproj` nem `jarvis.json` à mão.
 
-## Rules
-- Swift 6, SwiftUI + AppKit. No third-party dependencies unless truly unavoidable. The character is drawn in code (`Canvas` + `TimelineView`), no Rive/Lottie/images.
-- Secrets live in the Keychain, never on disk or in git.
-- No telemetry. Network calls only to services the user configured.
-- Never block Claude Code: if the app doesn't answer, the hook exits immediately.
-- Never overwrite `~/.claude/settings.json`: dated backup, merge, show the diff, write only after the user confirms.
-- Never send an email or approve a Claude Code or Codex permission without an explicit click.
-- Performance: 0 % CPU when the island is hidden.
-- Keep the bundle identifier `fr.louisraille.NotchBuddy` (Keychain items, preferences and permissions depend on it).
-- Never restyle what already ships (pills, cards, Settings, chat…): existing views stay exactly as they are in `main`, which is the App Store build. Change the look of an existing view only when explicitly asked.
-  Exception (Louis, 22 Nov 2026): the iPhone app (`Sources/Phone`, `Sources/Widgets`, `Sources/NotificationContent`) is becoming Botan, so its views may change. It stays an Apple-style iOS app (system font, Settings, glass); Botan comes in as touches: the orange #FF5A24 accent, the Botan logo, Mochi.
-- Pill IDs are stable contract values (Keychain, UserDefaults, hook routing): never rename an existing pill ID.
-- New views follow the existing app style. `design/prototype/notch-buddy.html` and `design/captures/` are references for new work, not a reason to change existing views.
-- Every release adds its CHANGELOG.md section, a row in the README Versions table, and commits the regenerated Info.plist with the new version.
-- Every release also adds its What's new, shown once in the notch or the island after Coucou updates itself: an entry for the new version in `NotchBuddy/Resources/whats-new.json` (Mac, the 16 languages) or `windows/src/whats-new/whats-new.json` (Windows and Linux, the 14 languages). 1 to 4 items picked from the CHANGELOG section, each with an icon from `scripts/test-whats-new.py`, a short title and one line, translated in every language. `python3 scripts/test-whats-new.py` checks it; CI and `release.sh` fail without it.
+## Regras
+- **Swift 6, SwiftUI + AppKit, sem dependências novas.** A única dependência continua sendo o FluidAudio, que veio do Coucou.
+- **Português do Brasil apenas.**
+  - Todo texto novo usa `String(localized: "jarvis.…")`, com a tradução em `fork/l10n/pt-BR.json`.
+  - Nunca edite `NotchBuddy/Resources/Localizable.xcstrings`: o catálogo do Jarvis é gerado a partir dele.
+  - `python3 scripts/test-jarvis-l10n.py` precisa passar.
+- **Identidade isolada.** Bundle id `io.github.paulosxrgio.Jarvis`, pasta `~/Library/Application Support/Jarvis`, hook `jarvis-hook`, serviço de Keychain próprio. Tudo vem de `Brand`; nunca escreva esses valores como literais. Nunca use "nb-hook", "coucou" ou "NotchBuddy" como marcador de algo do Jarvis.
+- **Convivência com o Coucou.** O Jarvis nunca lê, adota, altera nem remove hooks, sockets, preferências ou arquivos do Coucou.
+- **Configurações externas.** Nunca sobrescreva `~/.claude/settings.json`, `~/.codex/hooks.json` ou arquivos de outros agentes: backup datado, merge, mostrar o diff e gravar só depois de confirmação (o `ClaudeSettingsFile` já faz isso).
+- **Aprovações.** Nunca aprove um comando de agente sem clique explícito. Nenhuma aprovação automática, nem em teste.
+- **Privacidade.** Segredos só no Keychain. Sem telemetria. Rede só para serviços que o usuário configurou. Nada de serviços do autor do Coucou (atualizador, Cloud, Botan, relay, galeria): ficam desligados por `JarvisFeatures`.
+- **Assets.** Não reutilize nada protegido do Coucou: nome, Mochi, ícone, sons, mídias (veja `LICENSE-ASSETS.md`). `fork/check-bundle.py` falha o build se um deles entrar no app.
+- **Licenças.** Atoll, code-island e vorssaint-utils são GPLv3: use-os só como referência e não copie código. O NotchNotify é MIT: pode ser reaproveitado com atribuição em `docs/jarvis/LICENCAS.md`.
+- **Fork fino.** Toda mudança em arquivo do Coucou leva o marcador `FORK`, é a menor possível e vem com `#if JARVIS` quando muda comportamento. Depois, rode `fork/list-patches.sh`.
+- **Design.**
+  - Use os tokens e componentes de `DESIGN_SYSTEM.md`: nada de cores, tamanhos ou animações soltas.
+  - SF Symbols para ações (registre os novos em `scripts/test-jarvis-symbols.py`).
+  - `BrandIcon` para agentes, apps e serviços.
+  - Sem emojis, sem mascote obrigatório, sem gradientes chamativos.
+- **Desempenho.** Nada de polling nem de animação contínua com a ilha oculta ou em repouso. Trabalho orientado a eventos (Combine, notificações do NSWorkspace e distribuídas).
+- **Estados reais.** Nunca invente status nem porcentagem: um app aberto sem sessão é "Aberto", não "Executando".
+- **IDs de pílula** (`integration_claude`, `agent_codex`…) são contratos (hooks, Keychain, UserDefaults): nunca renomeie. Use `JarvisBrand.forPill` para separar agente, editor e provedor.
+- **Commits.** Um por funcionalidade, mensagem em português. Atualize `CHANGELOG.md`.
