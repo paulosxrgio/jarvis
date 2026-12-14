@@ -1,0 +1,9 @@
+{
+  "info": {
+    "author": "jarvis",
+    "version": 1
+  },
+  "properties": {
+    "provides-namespace": false
+  }
+}

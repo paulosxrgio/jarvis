@@ -57,5 +57,19 @@
   "voice.setting-speak": "O Jarvis responde em voz alta",
   "voice.setting-speak-desc": "O Jarvis lê os resultados no idioma em que você falou. Tudo no próprio Mac.",
   "jarvis.memory.export.title": "Memória do Jarvis",
-  "jarvis.memory.export.body": "Exporte suas conversas do Claude.ai este mês: claude.ai/settings/export"
+  "jarvis.memory.export.body": "Exporte suas conversas do Claude.ai este mês: claude.ai/settings/export",
+  "jarvis.status.app-open": "Aberto",
+  "jarvis.status.running": "Executando",
+  "jarvis.status.thinking": "Pensando",
+  "jarvis.status.waiting-approval": "Aguardando aprovação",
+  "jarvis.status.waiting-answer": "Aguardando resposta",
+  "jarvis.status.finished": "Concluído",
+  "jarvis.status.error": "Erro",
+  "jarvis.status.rate-limited": "Limite atingido",
+  "jarvis.status.idle": "Inativo",
+  "jarvis.section.overview": "Visão geral",
+  "jarvis.section.music": "Música",
+  "jarvis.section.agents": "Agentes",
+  "jarvis.section.notifications": "Notificações",
+  "jarvis.time.now": "agora"
 }
