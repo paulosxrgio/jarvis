@@ -21,7 +21,13 @@ struct IslandRootView: View {
                 // him moves while the island grows, so he only follows his own spring (inside the
                 // growing island, its frame and his box were each rounded to the pixel on their
                 // own and he shook on his way).
+                Group { // FORK: Jarvis's corner tile instead of Mochi
+                #if JARVIS
+                JarvisCornerTile(state: state)
+                #else
                 CornerBot(state: state)
+                #endif
+                }
                     .padding(.horizontal, IslandPlacement.side)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: placement.alignment)
             } else {
@@ -84,8 +90,8 @@ struct IslandContainer: View {
     @State private var islandTopRadius: CGFloat = 0
     @State private var greetNotif: Bool = false
     #if JARVIS
-    /// FORK: the optional mascot (Ajustes → Aparência), off by default.
-    @AppStorage(JarvisFeatures.mascotKey) private var jarvisMascot = false
+    /// FORK: Jarvis never shows Coucou's character (LICENSE-ASSETS.md).
+    private let jarvisMascot = false
     #endif
 
     private let openSpring = Animation.spring(response: 0.5, dampingFraction: 0.72)
@@ -178,7 +184,7 @@ struct IslandContainer: View {
             }
 
             // Compact in a corner, the pointer on it: the other pills come out of the tile.
-            if state.mode == .compact && state.islandPlacement.isCorner && state.cornerPeek {
+            if state.mode == .compact && state.islandPlacement.isCorner && state.cornerPeek && MochiRenderGate.enabled {
                 CornerBubbles(state: state)
                     .frame(width: islandWidth, height: islandHeight)
                     .transition(.opacity)
@@ -186,7 +192,7 @@ struct IslandContainer: View {
 
             // Open in a corner: the other pills' Mochis on a quarter circle around Mochi.
             if state.mode == .expanded && state.view == .overview && state.islandPlacement.isCorner
-                && !uploadActive && !greetingActive {
+                && !uploadActive && !greetingActive && MochiRenderGate.enabled { // FORK
                 CornerArcView(state: state, islandW: islandWidth, islandH: islandHeight)
                     // Held by the island's corner while it grows.
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: state.islandPlacement.alignment)

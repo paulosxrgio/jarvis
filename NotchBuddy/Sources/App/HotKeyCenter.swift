@@ -99,6 +99,8 @@ final class HotKeyCenter {
             if action.isNonAppStore { continue }
             #endif
             if !ShortcutLogic.isEnabled(action) { continue }
+            // FORK: Mochi's shortcuts (desktop, wardrobe) don't exist in Jarvis.
+            if !MochiRenderGate.enabled && (action == .desktopToggle || action == .wardrobeToggle) { continue }
             registerOne(action)
         }
     }

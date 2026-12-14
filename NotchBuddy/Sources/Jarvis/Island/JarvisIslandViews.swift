@@ -554,4 +554,40 @@ struct JarvisAgentStandIn: View {
         }
     }
 }
+// MARK: - Corner tile
+
+/// The island in a screen corner (IslandPlacement), resting: who works, or what waits.
+/// Replaces Coucou's corner Mochi; nothing animates.
+struct JarvisCornerTile: View {
+    @ObservedObject var state: AppState
+    @ObservedObject var model = JarvisIslandModel.shared
+    @ObservedObject var log = JarvisNotificationLog.shared
+
+    var body: some View {
+        let tile = IslandPlacement.tile
+        Group {
+            if state.mode != .expanded {
+                ZStack {
+                    if state.pendingApproval != nil {
+                        Image(systemName: "shield.lefthalf.filled")
+                            .font(.system(size: tile * 0.34, weight: .semibold))
+                            .foregroundStyle(JarvisStatusColor.waiting)
+                    } else if !model.compactAgents.isEmpty {
+                        AgentIconStack(brands: model.compactAgents, size: tile * 0.42, maxVisible: 2)
+                    } else {
+                        Capsule().fill(JarvisIslandColor.textTertiary).frame(width: tile * 0.36, height: tile * 0.12)
+                    }
+                }
+                .frame(width: tile, height: tile)
+                .overlay(alignment: .topTrailing) {
+                    if log.unread > 0 {
+                        Circle().fill(JarvisStatusColor.waiting).frame(width: 6, height: 6).padding(tile * 0.16)
+                    }
+                }
+                .transition(.opacity)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
 #endif

@@ -75,6 +75,8 @@ struct ShortcutsSettingsView: View {
         ShortcutAction.allCases.filter { !$0.isNonAppStore }
         #else
         ShortcutAction.allCases.filter { !Self.screenshotActions.contains($0) }
+            // FORK: no Mochi in Jarvis, so no desktop or wardrobe shortcut.
+            .filter { MochiRenderGate.enabled || ($0 != .desktopToggle && $0 != .wardrobeToggle) }
         #endif
     }
 

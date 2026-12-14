@@ -405,6 +405,7 @@ private func drawHandR(_ ctx: CGContext, hw: CGFloat, hh: CGFloat, p: GreetPose)
 }
 
 private func drawMochi(_ ctx: CGContext, p: GreetPose) {
+    guard MochiRenderGate.enabled else { return } // FORK
     let hh = CGFloat(p.hb/2), hw = hh*GASP; guard hh > 0.4 else { return }
 
     // Halo (golden → blue)

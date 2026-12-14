@@ -14,12 +14,7 @@ enum JarvisFeatures {
     /// community Mochis feed, the contributors page and the iPhone push relay.
     static let authorServices = false
 
-    /// UserDefaults key of the optional mascot (Settings → Aparência). Off by default.
-    static let mascotKey = "jarvis.mascot.enabled"
-
-    /// The animated character in the island and the window. Off by default: the island then
-    /// shows the activity of the agents and of the music instead of a character.
-    static var mascotEnabled: Bool {
-        UserDefaults.standard.object(forKey: mascotKey) as? Bool ?? false
-    }
+    /// Coucou's character (Mochi) is protected artwork: Jarvis never shows it, not even as an
+    /// option. MochiRenderGate (CoucouKit/BotEngine.swift) stops every drawing of it.
+    static let mascotEnabled = false
 }

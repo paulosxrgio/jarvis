@@ -293,6 +293,7 @@ struct UploadCanvasView: View {
     // MARK: - Mochi (superellipse body + eyes + mouth)
 
     private func drawMochi(ctx: inout GraphicsContext, f: USFrame) {
+        guard MochiRenderGate.enabled else { return } // FORK
         let R  = f.d / 2 / 1.04
         let m  = f.morph
         let mc = max(0, min(m, 1.0))

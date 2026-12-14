@@ -415,9 +415,8 @@ struct HubHero<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
     @StateObject private var light = HubHeroLight()
     #if JARVIS
-    /// FORK: the characters walk on the band only with the mascot on.
-    @AppStorage(JarvisFeatures.mascotKey) private var jarvisMascot = false
-    private var showsCast: Bool { jarvisMascot }
+    /// FORK: no characters on the band in Jarvis (Coucou's protected artwork).
+    private var showsCast: Bool { false }
     #else
     private var showsCast: Bool { true }
     #endif

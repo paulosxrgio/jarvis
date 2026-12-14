@@ -1131,6 +1131,7 @@ final class BotEngine: ObservableObject {
     // MARK: - Draw
 
     func draw(context: GraphicsContext, size: CGSize) {
+        guard MochiRenderGate.enabled else { return } // FORK: Jarvis never draws Mochi
         let W = size.width
         let H = size.height
         let R = W * 0.3
@@ -1217,6 +1218,7 @@ final class BotEngine: ObservableObject {
     // MARK: - Draw hands behind body (called before draw() so hands appear under Mochi)
 
     func drawHandsBehind(context: GraphicsContext, size: CGSize) {
+        guard MochiRenderGate.enabled else { return } // FORK: Jarvis never draws Mochi
         guard hands > 0.01, !isMini else { return }
         let W = size.width, H = size.height
         let R = W * 0.3
@@ -1320,6 +1322,7 @@ final class BotEngine: ObservableObject {
     }
 
     func drawHandsAndExtras(context: GraphicsContext, size: CGSize) {
+        guard MochiRenderGate.enabled else { return } // FORK: Jarvis never draws Mochi
         let W = size.width
         let H = size.height
         let R = W * 0.3
@@ -1341,6 +1344,7 @@ final class BotEngine: ObservableObject {
     }
 
     func drawOutfitBehind(context: GraphicsContext, size: CGSize) {
+        guard MochiRenderGate.enabled else { return } // FORK: Jarvis never draws Mochi
         guard outfit != .none || accessory != .none, !isMini || miniWearsOutfit else { return }
         let W = size.width, H = size.height, R = W * 0.3
         let cx = W / 2 + ox * R
@@ -1363,6 +1367,7 @@ final class BotEngine: ObservableObject {
     }
 
     func drawOutfitFront(context: GraphicsContext, size: CGSize) {
+        guard MochiRenderGate.enabled else { return } // FORK: Jarvis never draws Mochi
         guard outfit != .none || accessory != .none, !isMini || miniWearsOutfit else { return }
         let W = size.width, H = size.height, R = W * 0.3
         let cx = W / 2 + ox * R
@@ -1960,4 +1965,14 @@ extension BadgeType: Equatable {
         default: return false
         }
     }
+}
+
+// FORK: Jarvis — the Mochi character is Coucou's protected artwork (LICENSE-ASSETS.md): a
+// JARVIS build never draws it, wherever the code asks (island, window, onboarding, corner).
+enum MochiRenderGate {
+    #if JARVIS
+    static let enabled = false
+    #else
+    static let enabled = true
+    #endif
 }

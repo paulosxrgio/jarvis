@@ -837,6 +837,17 @@ private struct HubSidebarItem: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
+                #if JARVIS
+                if let brand = page.jarvisAgentBrand {
+                    // FORK: an agent: its official icon, not a coloured dot or a terminal glyph
+                    BrandIcon(brand: brand, size: 20)
+                } else if let dot = page.agentColor {
+                    Circle().fill(Color(hex: dot)).frame(width: 8, height: 8).frame(width: 20)
+                } else {
+                    page.icon(size: 14)
+                        .frame(width: 20)
+                }
+                #else
                 if let dot = page.agentColor {
                     // an agent: its pill's colour
                     Circle().fill(Color(hex: dot)).frame(width: 8, height: 8).frame(width: 20)
@@ -844,6 +855,7 @@ private struct HubSidebarItem: View {
                     page.icon(size: 14)
                         .frame(width: 20)
                 }
+                #endif
                 Text(page.title)
                     .font(.system(size: 14, weight: selected ? .semibold : .regular))
                 Spacer(minLength: 0)
@@ -862,12 +874,32 @@ private struct HubSidebarItem: View {
 
 // MARK: - Shared pieces
 
+#if JARVIS
+extension HubPage {
+    /// FORK: the agent a settings page is about, for its official icon in the sidebar.
+    var jarvisAgentBrand: JarvisBrand? {
+        switch self {
+        case .agentClaude:      return .claudeCode
+        case .agentCodex:       return .codex
+        case .agentGemini:      return .geminiCLI
+        case .agentAntigravity: return .antigravity
+        case .agentCopilot:     return .copilot
+        case .agentMuse:        return .muse
+        case .agentOpenCode:    return .openCode
+        case .agentAmp:         return .amp
+        case .agentHermes:      return .hermes
+        default:                return nil
+        }
+    }
+}
+#endif
+
 extension HubPage {
     /// The page's icon in lists: an SF Symbol, or for Mochis a little crew of Mochis drawn in the
     /// same line weight.
     @ViewBuilder
     func icon(size: CGFloat) -> some View {
-        if self == .mochisTeam {
+        if self == .mochisTeam && MochiRenderGate.enabled { // FORK: no Mochi drawing in Jarvis
             MochiCrewIcon().frame(width: size * 1.45, height: size * 1.05)
         } else {
             Image(systemName: symbol).font(.system(size: size, weight: .medium))

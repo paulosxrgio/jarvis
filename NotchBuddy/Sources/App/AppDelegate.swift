@@ -365,8 +365,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         islandController = IslandWindowController()
         islandController?.showWindow(nil)
         #if JARVIS
-        // FORK: the launch greeting is the mascot's; without it the island just shows itself.
-        if JarvisFeatures.mascotEnabled { islandController?.fsm.launch() } else { islandController?.fsm.reveal() }
+        // FORK: the launch greeting is Mochi's: Jarvis just shows the island.
+        islandController?.fsm.reveal()
         #else
         islandController?.fsm.launch()
         #endif

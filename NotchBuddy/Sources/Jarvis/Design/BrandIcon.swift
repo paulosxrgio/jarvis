@@ -44,7 +44,7 @@ struct JarvisBrand: Hashable, Sendable, Identifiable {
 
 extension JarvisBrand {
     // Agents
-    static let claudeCode = JarvisBrand(id: "claudecode", name: "Claude Code", kind: .agent, mark: "brand.claudecode", symbol: "terminal")
+    static let claudeCode = JarvisBrand(id: "claudecode", name: "Claude Code", kind: .agent, mark: "brand.claudecode", symbol: "sparkle")
     static let codex = JarvisBrand(id: "codex", name: "Codex", kind: .agent, bundleIDs: ["com.openai.codex"], appNames: ["Codex"],
                                    symbol: "chevron.left.forwardslash.chevron.right")
     static let geminiCLI = JarvisBrand(id: "gemini", name: "Gemini CLI", kind: .agent, mark: "brand.gemini", symbol: "sparkle")
