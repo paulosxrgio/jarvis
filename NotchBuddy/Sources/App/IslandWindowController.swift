@@ -462,7 +462,7 @@ final class IslandWindowController: NSWindowController {
         NotificationCenter.default.addObserver(
             forName: .greetComplete, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.fsm.greetComplete()
+            MainActor.assumeIsolated { self?.fsm.greetComplete() } // FORK: main queue
         }
 
         // An approval, or an email prepared by voice, stays open until I click.
@@ -914,6 +914,7 @@ final class IslandWindowController: NSWindowController {
 
         case .captureScreen:
             #if !APPSTORE
+            guard JarvisMicrophoneGate.screenCaptureAllowed else { return } // FORK: off until allowed
             appendAppLog("nb.log", "[Capture] shortcut pressed")
             ScreenCapture.shared.begin()
             #endif
@@ -927,6 +928,7 @@ final class IslandWindowController: NSWindowController {
 
         case .quickScreenshot:
             #if !APPSTORE
+            guard JarvisMicrophoneGate.screenCaptureAllowed else { return } // FORK
             appendAppLog("nb.log", "[Screenshot] shortcut pressed")
             QuickScreenshot.shared.take()
             #endif
@@ -1077,53 +1079,67 @@ final class IslandWindowController: NSWindowController {
 
         // Hook server expand requests (alerts only)
         NotificationCenter.default.addObserver(forName: .hookExpand, object: nil, queue: .main) { [weak self] note in
-            guard let self, let view = note.object as? IslandView else { return }
-            // An approval or a question waits for an answer; anything else folds on its own.
-            self.fsm.openedExternally(autoClose: view != .approval && view != .question)
-            self.expand(to: view)
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                guard let self, let view = note.object as? IslandView else { return }
+                // An approval or a question waits for an answer; anything else folds on its own.
+                self.fsm.openedExternally(autoClose: view != .approval && view != .question)
+                self.expand(to: view)
+            }
         }
 
         // Hook server compact reveal (non-alert work events: session start, tool use, etc.)
         NotificationCenter.default.addObserver(forName: .hookReveal, object: nil, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            self.fsm.reveal()
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                guard let self else { return }
+                self.fsm.reveal()
+            }
         }
 
         // Music started playing: reveal silently (no peek sound)
         NotificationCenter.default.addObserver(forName: .musicReveal, object: nil, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            self.silentNextReveal = true
-            self.fsm.reveal()
-            self.silentNextReveal = false
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                guard let self else { return }
+                self.silentNextReveal = true
+                self.fsm.reveal()
+                self.silentNextReveal = false
+            }
         }
 
         // Email prepared by voice: open the mail card, filled in, for me to check and send.
         NotificationCenter.default.addObserver(forName: .voiceShowMailCard, object: nil, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            self.fsm.openedExternally()
-            self.expand(to: .mail)
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                guard let self else { return }
+                self.fsm.openedExternally()
+                self.expand(to: .mail)
+            }
         }
 
         // Collapse requests from views (OK button, etc.)
         NotificationCenter.default.addObserver(forName: .islandCollapse, object: nil, queue: .main) { [weak self] _ in
-            self?.collapse()
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                self?.collapse()
+            }
         }
 
         // Wardrobe open/close from desktop Mochi right-click (does NOT post .hookExpand)
         NotificationCenter.default.addObserver(forName: .openWardrobeFromDesktop, object: nil, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            if self.state.mode == .expanded && self.state.view == .wardrobe {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                    self.state.view = .overview
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                guard let self else { return }
+                if self.state.mode == .expanded && self.state.view == .wardrobe {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                        self.state.view = .overview
+                    }
+                } else {
+                    self.expand(to: .wardrobe)
                 }
-            } else {
-                self.expand(to: .wardrobe)
             }
         }
 
         // .botDizzy — posted by BotEngine.slap() on 3rd hit; show confused view + recover after 3.3s
         NotificationCenter.default.addObserver(forName: .botDizzy, object: nil, queue: .main) { [weak self] _ in
-            self?.handleDizzy()
+            MainActor.assumeIsolated { // FORK: delivered on the main queue
+                self?.handleDizzy()
+            }
         }
 
         // Eye tracking at the mouse's own rate: Mochi's look target follows every mouse move
@@ -1278,10 +1294,12 @@ final class IslandWindowController: NSWindowController {
             forName: NSWorkspace.didActivateApplicationNotification,
             object: nil, queue: .main
         ) { [weak self] note in
-            guard let self else { return }
-            if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-               app.bundleIdentifier != ourBundle {
-                self.state.lastExternalApp = app
+            MainActor.assumeIsolated { // FORK: main queue
+                guard let self else { return }
+                if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                   app.bundleIdentifier != ourBundle {
+                    self.state.lastExternalApp = app
+                }
             }
         }
     }
@@ -1448,7 +1466,7 @@ final class IslandWindowController: NSWindowController {
                     ctx.duration = 0.12
                     ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
                     captured.animator().alphaValue = 0
-                }, completionHandler: { captured.close() })
+                }, completionHandler: { MainActor.assumeIsolated { captured.close() } }) // FORK
             }
             return
         }

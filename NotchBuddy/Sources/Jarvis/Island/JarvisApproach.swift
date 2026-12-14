@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 // FORK: Jarvis — the approach zone around the resting island (Foundation only,
 // tests/JarvisApproachTests.swift).
