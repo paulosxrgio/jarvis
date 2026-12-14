@@ -37,13 +37,17 @@ enum VoiceSettings {
 
     /// Language Coucou ANSWERS in: "en" (default) or "fr".
     static var language: String {
+    get {
         #if JARVIS
-        get { UserDefaults.standard.string(forKey: "voiceLanguage") ?? "pt" } // FORK: pt-BR by default
+        return UserDefaults.standard.string(forKey: "voiceLanguage") ?? "pt"
         #else
-        get { UserDefaults.standard.string(forKey: "voiceLanguage") ?? "en" }
+        return UserDefaults.standard.string(forKey: "voiceLanguage") ?? "en"
         #endif
-        set { UserDefaults.standard.set(newValue, forKey: "voiceLanguage") }
     }
+    set {
+        UserDefaults.standard.set(newValue, forKey: "voiceLanguage")
+    }
+}
     static var answerLocale: Locale {
         switch language {
         case "fr": return Locale(identifier: "fr-FR")
